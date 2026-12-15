@@ -37,7 +37,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.trekko.app.R
 import mx.trekko.app.data.fake.DemoData
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.t
 
 private val DeepBlue = Color(0xFF0A3641)
 private val AdventureGreen = Color(0xFF00A86B)
@@ -51,6 +55,7 @@ fun GenerateItineraryScreen(
     viewModel: ItinerariesViewModel = hiltViewModel()
 ) {
     val state by viewModel.generateState.collectAsStateWithLifecycle()
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
 
     Column(
         modifier = Modifier
@@ -63,12 +68,12 @@ fun GenerateItineraryScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Volver",
+                    contentDescription = if (isEn) "Back" else "Volver",
                     tint = DeepBlue
                 )
             }
             Text(
-                text = "Generar itinerario",
+                text = t(R.string.itin_generate),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = DeepBlue
@@ -76,7 +81,7 @@ fun GenerateItineraryScreen(
         }
 
         Text(
-            text = "1. Elige tu destino",
+            text = if (isEn) "1. Choose your destination" else "1. Elige tu destino",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = DeepBlue
@@ -102,7 +107,11 @@ fun GenerateItineraryScreen(
         }
 
         Text(
-            text = "2. Presupuesto estimado (MXN)",
+            text = if (isEn) {
+                "2. Estimated budget (MXN)"
+            } else {
+                "2. Presupuesto estimado (MXN)"
+            },
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = DeepBlue
@@ -111,7 +120,7 @@ fun GenerateItineraryScreen(
         OutlinedTextField(
             value = state.budgetText,
             onValueChange = viewModel::onBudgetChange,
-            label = { Text("Presupuesto máximo") },
+            label = { Text(if (isEn) "Maximum budget" else "Presupuesto máximo") },
             prefix = { Text("$") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
@@ -120,7 +129,7 @@ fun GenerateItineraryScreen(
         )
 
         Text(
-            text = "3. Intereses (opcional)",
+            text = if (isEn) "3. Interests (optional)" else "3. Intereses (opcional)",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = DeepBlue
@@ -135,7 +144,7 @@ fun GenerateItineraryScreen(
                 FilterChip(
                     selected = selected,
                     onClick = { viewModel.onToggleInterest(cat.id) },
-                    label = { Text(cat.nombre) },
+                    label = { Text(translateInterestCategory(cat.nombre, isEn)) },
                     shape = RoundedCornerShape(20.dp),
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = AdventureGreen,
@@ -171,8 +180,36 @@ fun GenerateItineraryScreen(
                     color = Color.White
                 )
             } else {
-                Text("Crear itinerario inteligente", fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = if (isEn) {
+                        "Create smart itinerary"
+                    } else {
+                        "Crear itinerario inteligente"
+                    },
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
+    }
+}
+
+private fun translateInterestCategory(name: String, isEn: Boolean): String {
+    if (!isEn) return name
+    return when (name.trim().lowercase()) {
+        "aventura" -> "Adventure"
+        "naturaleza" -> "Nature"
+        "cultura" -> "Culture"
+        "gastronomía", "gastronomia" -> "Gastronomy"
+        "hospedaje" -> "Lodging"
+        "historia" -> "History"
+        "religioso", "turismo religioso" -> "Religious"
+        "familia", "familiar" -> "Family"
+        "artesanías", "artesanias" -> "Crafts"
+        "miradores" -> "Viewpoints"
+        "museos" -> "Museums"
+        "viñedos", "vinedos", "enoturismo" -> "Wineries"
+        "entretenimiento" -> "Entertainment"
+        "ecoturismo" -> "Ecotourism"
+        else -> name
     }
 }

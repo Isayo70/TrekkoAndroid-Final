@@ -1,0 +1,69 @@
+{
+  "project_info": {
+    "project_number": "95110077680",
+    "firebase_url": "https://proyectoalm-default-rtdb.firebaseio.com",
+    "project_id": "proyectoalm",
+    "storage_bucket": "proyectoalm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95110077680:android:949136181c648624547635",
+        "android_client_info": {
+          "package_name": "com.example.practica_almonaci"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "95110077680-ftk5ca5g31acl54kmdmop0su3v1vgufi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCz3L8pVNcdoaCp0cOs5ESBDoUS7dBrbIc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "95110077680-ftk5ca5g31acl54kmdmop0su3v1vgufi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95110077680:android:51e9180767496a7f547635",
+        "android_client_info": {
+          "package_name": "mx.trekko.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "95110077680-ftk5ca5g31acl54kmdmop0su3v1vgufi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCz3L8pVNcdoaCp0cOs5ESBDoUS7dBrbIc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "95110077680-ftk5ca5g31acl54kmdmop0su3v1vgufi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

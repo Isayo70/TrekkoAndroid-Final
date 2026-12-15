@@ -44,9 +44,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.trekko.app.R
 import mx.trekko.app.common.UiState
 import mx.trekko.app.data.fake.DemoData
 import mx.trekko.app.data.model.Poi
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.ProvideTrekkoLanguage
+import mx.trekko.app.ui.i18n.t
 
 @Composable
 fun CatalogScreen(
@@ -84,6 +89,8 @@ fun CatalogScreenContent(
     onOpenMap: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -100,7 +107,11 @@ fun CatalogScreenContent(
                     ) {
                         CircularProgressIndicator()
                         Text(
-                            text = "Cargando directorio de lugares...",
+                            text = if (isEn) {
+                                "Loading places directory..."
+                            } else {
+                                "Cargando directorio de lugares..."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -110,18 +121,26 @@ fun CatalogScreenContent(
 
             is UiState.Empty -> {
                 CatalogMessageView(
-                    title = "Directorio vacío",
-                    description = "Aún no hay lugares publicados para explorar.",
-                    actionLabel = "Recargar",
+                    title = if (isEn) "Empty directory" else "Directorio vacío",
+                    description = if (isEn) {
+                        "There are no published places to explore yet."
+                    } else {
+                        "Aún no hay lugares publicados para explorar."
+                    },
+                    actionLabel = if (isEn) "Reload" else "Recargar",
                     onAction = onRetry
                 )
             }
 
             is UiState.Error -> {
                 CatalogMessageView(
-                    title = "No se pudo cargar el directorio",
+                    title = if (isEn) {
+                        "Could not load directory"
+                    } else {
+                        "No se pudo cargar el directorio"
+                    },
                     description = uiState.message,
-                    actionLabel = "Reintentar",
+                    actionLabel = t(R.string.action_retry),
                     onAction = onRetry
                 )
             }
@@ -143,12 +162,16 @@ fun CatalogScreenContent(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Directorio",
+                                    text = t(R.string.dir_title),
                                     style = MaterialTheme.typography.headlineMedium,
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
                                 Text(
-                                    text = "${content.pois.size} lugares encontrados",
+                                    text = if (isEn) {
+                                        "${content.pois.size} places found"
+                                    } else {
+                                        "${content.pois.size} lugares encontrados"
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -164,7 +187,7 @@ fun CatalogScreenContent(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Mapa")
+                                    Text(t(R.string.dir_open_map))
                                 }
                             }
                         }
@@ -177,11 +200,11 @@ fun CatalogScreenContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp),
-                            placeholder = { Text("Buscar por nombre, pueblo o actividad...") },
+                            placeholder = { Text(t(R.string.dir_search_hint)) },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.Search,
-                                    contentDescription = "Buscar"
+                                    contentDescription = if (isEn) "Search" else "Buscar"
                                 )
                             },
                             trailingIcon = {
@@ -189,7 +212,11 @@ fun CatalogScreenContent(
                                     IconButton(onClick = { onSearchQueryChange("") }) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
-                                            contentDescription = "Limpiar búsqueda"
+                                            contentDescription = if (isEn) {
+                                                "Clear search"
+                                            } else {
+                                                "Limpiar búsqueda"
+                                            }
                                         )
                                     }
                                 }
@@ -201,7 +228,7 @@ fun CatalogScreenContent(
 
                     if (content.municipalities.isNotEmpty()) {
                         item(key = "municipalities") {
-                            FilterRowSection(title = "Municipio") {
+                            FilterRowSection(title = if (isEn) "Municipality" else "Municipio") {
                                 LazyRow(
                                     contentPadding = PaddingValues(horizontal = 24.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -210,7 +237,7 @@ fun CatalogScreenContent(
                                         FilterChip(
                                             selected = content.selectedMunicipalityId == null,
                                             onClick = { onSelectMunicipality(null) },
-                                            label = { Text("Todos") }
+                                            label = { Text(t(R.string.home_all)) }
                                         )
                                     }
                                     items(content.municipalities, key = { it.id }) { municipality ->
@@ -227,7 +254,7 @@ fun CatalogScreenContent(
 
                     if (content.categories.isNotEmpty()) {
                         item(key = "categories") {
-                            FilterRowSection(title = "Categoría") {
+                            FilterRowSection(title = if (isEn) "Category" else "Categoría") {
                                 LazyRow(
                                     contentPadding = PaddingValues(horizontal = 24.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -236,7 +263,7 @@ fun CatalogScreenContent(
                                         FilterChip(
                                             selected = content.selectedCategoryId == null,
                                             onClick = { onSelectCategory(null) },
-                                            label = { Text("Todas") }
+                                            label = { Text(t(R.string.home_all)) }
                                         )
                                     }
                                     items(content.categories, key = { it.id }) { category ->
@@ -252,7 +279,7 @@ fun CatalogScreenContent(
                     }
 
                     item(key = "budget") {
-                        FilterRowSection(title = "Presupuesto") {
+                        FilterRowSection(title = if (isEn) "Budget" else "Presupuesto") {
                             LazyRow(
                                 contentPadding = PaddingValues(horizontal = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -261,7 +288,7 @@ fun CatalogScreenContent(
                                     FilterChip(
                                         selected = content.budgetFilter == budget,
                                         onClick = { onSelectBudget(budget) },
-                                        label = { Text(budget.label) }
+                                        label = { Text(translateCatalogLabel(budget.label, isEn)) }
                                     )
                                 }
                             }
@@ -269,7 +296,7 @@ fun CatalogScreenContent(
                     }
 
                     item(key = "sort") {
-                        FilterRowSection(title = "Ordenar por") {
+                        FilterRowSection(title = if (isEn) "Sort by" else "Ordenar por") {
                             LazyRow(
                                 contentPadding = PaddingValues(horizontal = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -278,7 +305,7 @@ fun CatalogScreenContent(
                                     FilterChip(
                                         selected = content.sortOption == option,
                                         onClick = { onSelectSort(option) },
-                                        label = { Text(option.label) }
+                                        label = { Text(translateCatalogLabel(option.label, isEn)) }
                                     )
                                 }
                             }
@@ -288,9 +315,13 @@ fun CatalogScreenContent(
                     if (content.pois.isEmpty()) {
                         item(key = "no_matches") {
                             CatalogMessageView(
-                                title = "Sin coincidencias",
-                                description = "Prueba cambiando el municipio, categoría o presupuesto máximo.",
-                                actionLabel = "Limpiar filtros",
+                                title = t(R.string.empty_results),
+                                description = if (isEn) {
+                                    "Try changing the municipality, category, or max budget."
+                                } else {
+                                    "Prueba cambiando el municipio, categoría o presupuesto máximo."
+                                },
+                                actionLabel = t(R.string.home_clear_filters),
                                 onAction = onClearFilters,
                                 modifier = Modifier.padding(top = 12.dp)
                             )
@@ -303,6 +334,7 @@ fun CatalogScreenContent(
                                     ?: poi.categoriaId,
                                 municipalityLabel = content.municipalityNames[poi.municipioId]
                                     ?: poi.municipioId,
+                                isEn = isEn,
                                 onClick = { onPoiClick(poi.id) },
                                 modifier = Modifier.padding(horizontal = 24.dp)
                             )
@@ -311,6 +343,23 @@ fun CatalogScreenContent(
                 }
             }
         }
+    }
+}
+
+private fun translateCatalogLabel(label: String, isEn: Boolean): String {
+    if (!isEn) return label
+    return when (label.trim().lowercase()) {
+        "todos", "cualquiera" -> "All"
+        "gratis" -> "Free"
+        "económico", "economico", "bajo" -> "Budget"
+        "moderado", "medio" -> "Moderate"
+        "alto", "premium" -> "High"
+        "destacados", "relevancia" -> "Featured"
+        "mejor calificados", "calificación", "calificacion" -> "Top rated"
+        "menor costo", "precio: menor a mayor", "más barato", "mas barato" -> "Lowest cost"
+        "mayor costo", "precio: mayor a menor" -> "Highest cost"
+        "nombre (a-z)", "a-z", "alfabético", "alfabetico" -> "Name (A-Z)"
+        else -> label
     }
 }
 
@@ -335,6 +384,7 @@ private fun CatalogPoiCard(
     poi: Poi,
     categoryLabel: String,
     municipalityLabel: String,
+    isEn: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -373,7 +423,7 @@ private fun CatalogPoiCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Star,
-                            contentDescription = "Calificación",
+                            contentDescription = if (isEn) "Rating" else "Calificación",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
@@ -476,26 +526,28 @@ private fun CatalogMessageView(
 @Preview(showBackground = true)
 @Composable
 private fun CatalogScreenPreview() {
-    MaterialTheme {
-        CatalogScreenContent(
-            uiState = UiState.Success(
-                CatalogContent(
-                    municipalities = DemoData.municipalities,
-                    categories = DemoData.categories,
-                    pois = DemoData.pois.take(4),
-                    categoryNames = DemoData.categories.associate { it.id to it.nombre },
-                    municipalityNames = DemoData.municipalities.associate { it.id to it.nombre }
-                )
-            ),
-            onRetry = {},
-            onSearchQueryChange = {},
-            onSelectMunicipality = {},
-            onSelectCategory = {},
-            onSelectBudget = {},
-            onSelectSort = {},
-            onClearFilters = {},
-            onPoiClick = {},
-            onOpenMap = {}
-        )
+    ProvideTrekkoLanguage {
+        MaterialTheme {
+            CatalogScreenContent(
+                uiState = UiState.Success(
+                    CatalogContent(
+                        municipalities = DemoData.municipalities,
+                        categories = DemoData.categories,
+                        pois = DemoData.pois.take(4),
+                        categoryNames = DemoData.categories.associate { it.id to it.nombre },
+                        municipalityNames = DemoData.municipalities.associate { it.id to it.nombre }
+                    )
+                ),
+                onRetry = {},
+                onSearchQueryChange = {},
+                onSelectMunicipality = {},
+                onSelectCategory = {},
+                onSelectBudget = {},
+                onSelectSort = {},
+                onClearFilters = {},
+                onPoiClick = {},
+                onOpenMap = {}
+            )
+        }
     }
 }

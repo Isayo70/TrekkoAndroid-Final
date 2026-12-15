@@ -41,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.trekko.app.R
 import mx.trekko.app.common.UiState
 import mx.trekko.app.data.fake.DemoData
 import mx.trekko.app.feature.home.HomeRoutesCatalog
@@ -53,6 +54,11 @@ import mx.trekko.app.ui.components.TrekkoRouteCard
 import mx.trekko.app.ui.components.TrekkoSecondaryButton
 import mx.trekko.app.ui.components.TrekkoSectionHeader
 import mx.trekko.app.ui.components.TrekkoUiStateHost
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LanguageSelectorCard
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.ProvideTrekkoLanguage
+import mx.trekko.app.ui.i18n.t
 import mx.trekko.app.ui.theme.TrekkoDimens
 import mx.trekko.app.ui.theme.TrekkoTheme
 
@@ -121,6 +127,7 @@ fun ProfileScreenContent(
     onConfirmLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
 
     Surface(
@@ -129,10 +136,14 @@ fun ProfileScreenContent(
     ) {
         TrekkoUiStateHost(
             state = uiState,
-            emptyTitle = "Sin información de cuenta",
-            emptyDescription = "No encontramos los datos de tu perfil.",
+            emptyTitle = if (isEn) "No account information" else "Sin información de cuenta",
+            emptyDescription = if (isEn) {
+                "We couldn't find your profile data."
+            } else {
+                "No encontramos los datos de tu perfil."
+            },
             onRetry = onRetry,
-            loadingMessage = "Cargando tu cuenta...",
+            loadingMessage = if (isEn) "Loading your account..." else "Cargando tu cuenta...",
             modifier = Modifier.fillMaxSize()
         ) { content ->
             LazyColumn(
@@ -145,7 +156,7 @@ fun ProfileScreenContent(
             ) {
                 item(key = "title") {
                     Text(
-                        text = "Cuenta",
+                        text = t(R.string.account_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -158,6 +169,10 @@ fun ProfileScreenContent(
                     )
                 }
 
+                item(key = "language_selector") {
+                    LanguageSelectorCard()
+                }
+
                 item(key = "stats") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -165,12 +180,12 @@ fun ProfileScreenContent(
                     ) {
                         AccountStatCard(
                             value = content.savedCount.toString(),
-                            label = "Guardados",
+                            label = t(R.string.account_saved),
                             modifier = Modifier.weight(1f)
                         )
                         AccountStatCard(
                             value = content.savedItinerariesCount.toString(),
-                            label = "Itinerarios",
+                            label = t(R.string.itin_title),
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -178,16 +193,24 @@ fun ProfileScreenContent(
 
                 item(key = "saved_header") {
                     TrekkoSectionHeader(
-                        title = "Guardados",
-                        subtitle = "Lugares y rutas favoritas (${content.savedCount})"
+                        title = t(R.string.account_saved),
+                        subtitle = if (isEn) {
+                            "Favorite places and routes (${content.savedCount})"
+                        } else {
+                            "Lugares y rutas favoritas (${content.savedCount})"
+                        }
                     )
                 }
 
                 if (content.savedItems.isEmpty()) {
                     item(key = "saved_empty") {
                         TrekkoEmptyView(
-                            title = "Aún no tienes guardados",
-                            description = "Marca lugares o rutas con el corazón para consultarlos rápido desde tu cuenta."
+                            title = if (isEn) "No saved items yet" else "Aún no tienes guardados",
+                            description = if (isEn) {
+                                "Tap the heart on places or routes to access them quickly from your account."
+                            } else {
+                                "Marca lugares o rutas con el corazón para consultarlos rápido desde tu cuenta."
+                            }
                         )
                     }
                 } else {
@@ -222,12 +245,20 @@ fun ProfileScreenContent(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Spacer(modifier = Modifier.height(4.dp))
                         TrekkoPrimaryButton(
-                            text = if (isLoggingOut) "Cerrando sesión..." else "Cerrar sesión",
+                            text = if (isLoggingOut) {
+                                if (isEn) "Signing out..." else "Cerrando sesión..."
+                            } else {
+                                t(R.string.account_logout)
+                            },
                             onClick = { showLogoutDialog = true },
                             loading = isLoggingOut
                         )
                         Text(
-                            text = "Tu correo y modo de cuenta son de solo lectura.",
+                            text = if (isEn) {
+                                "Your email and account mode are read-only."
+                            } else {
+                                "Tu correo y modo de cuenta son de solo lectura."
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -240,8 +271,8 @@ fun ProfileScreenContent(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { if (!isLoggingOut) showLogoutDialog = false },
-            title = { Text("Cerrar sesión") },
-            text = { Text("¿Seguro que quieres salir de tu cuenta en Trekko?") },
+            title = { Text(t(R.string.account_logout_title)) },
+            text = { Text(t(R.string.account_logout_msg)) },
             confirmButton = {
                 TextButton(
                     enabled = !isLoggingOut,
@@ -250,7 +281,7 @@ fun ProfileScreenContent(
                         onConfirmLogout()
                     }
                 ) {
-                    Text("Salir")
+                    Text(if (isEn) "Sign out" else "Salir")
                 }
             },
             dismissButton = {
@@ -258,7 +289,7 @@ fun ProfileScreenContent(
                     enabled = !isLoggingOut,
                     onClick = { showLogoutDialog = false }
                 ) {
-                    Text("Cancelar")
+                    Text(t(R.string.action_cancel))
                 }
             }
         )
@@ -270,6 +301,7 @@ private fun AccountSummaryCard(
     content: AccountContent,
     onEditProfile: () -> Unit
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
     val initials = content.nombre
         .trim()
         .split(" ")
@@ -318,7 +350,7 @@ private fun AccountSummaryCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     TrekkoBadge(
-                        text = "Modo: ${content.modoLabel}",
+                        text = if (isEn) "Mode: ${content.modoLabel}" else "Modo: ${content.modoLabel}",
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
@@ -326,7 +358,7 @@ private fun AccountSummaryCard(
             }
 
             TrekkoSecondaryButton(
-                text = "Editar nombre",
+                text = t(R.string.account_edit),
                 onClick = onEditProfile
             )
         }
@@ -371,6 +403,8 @@ private fun UnavailableSavedCard(
     item: SavedItemUi.UnavailableItem,
     onRemove: () -> Unit
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(TrekkoDimens.CardCornerRadius),
@@ -388,17 +422,21 @@ private fun UnavailableSavedCard(
         ) {
             Icon(
                 imageVector = Icons.Default.Warning,
-                contentDescription = "No disponible",
+                contentDescription = if (isEn) "Unavailable" else "No disponible",
                 tint = MaterialTheme.colorScheme.error
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Ya no disponible",
+                    text = if (isEn) "No longer available" else "Ya no disponible",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "${item.typeLabel} eliminado o sin publicar (${item.id})",
+                    text = if (isEn) {
+                        "${item.typeLabel} removed or unpublished (${item.id})"
+                    } else {
+                        "${item.typeLabel} eliminado o sin publicar (${item.id})"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -409,7 +447,7 @@ private fun UnavailableSavedCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Quitar elemento no disponible",
+                    contentDescription = if (isEn) "Remove unavailable item" else "Quitar elemento no disponible",
                     tint = MaterialTheme.colorScheme.error
                 )
             }
@@ -423,41 +461,43 @@ private fun ProfileScreenLightPreview() {
     val samplePoi = DemoData.pois.first { it.id == "poi-presa-calles" }
     val sampleRoute = HomeRoutesCatalog.defaultRoutes.first()
 
-    TrekkoTheme(darkTheme = false) {
-        ProfileScreenContent(
-            uiState = UiState.Success(
-                AccountContent(
-                    uid = "uid_demo_001",
-                    nombre = "Harold Isai",
-                    correo = "demo@trekko.mx",
-                    modo = "explorador",
-                    savedItems = listOf(
-                        SavedItemUi.PoiItem(
-                            id = samplePoi.id,
-                            poi = samplePoi,
-                            categoryLabel = "Aventura",
-                            municipalityLabel = "San José de Gracia"
+    ProvideTrekkoLanguage {
+        TrekkoTheme(darkTheme = false) {
+            ProfileScreenContent(
+                uiState = UiState.Success(
+                    AccountContent(
+                        uid = "uid_demo_001",
+                        nombre = "Harold Isai",
+                        correo = "demo@trekko.mx",
+                        modo = "explorador",
+                        savedItems = listOf(
+                            SavedItemUi.PoiItem(
+                                id = samplePoi.id,
+                                poi = samplePoi,
+                                categoryLabel = "Aventura",
+                                municipalityLabel = "San José de Gracia"
+                            ),
+                            SavedItemUi.RouteItem(
+                                id = sampleRoute.id,
+                                route = sampleRoute,
+                                municipalityLabel = "San José de Gracia"
+                            ),
+                            SavedItemUi.UnavailableItem(
+                                id = "poi-eliminado-demo",
+                                typeLabel = "Lugar"
+                            )
                         ),
-                        SavedItemUi.RouteItem(
-                            id = sampleRoute.id,
-                            route = sampleRoute,
-                            municipalityLabel = "San José de Gracia"
-                        ),
-                        SavedItemUi.UnavailableItem(
-                            id = "poi-eliminado-demo",
-                            typeLabel = "Lugar"
-                        )
-                    ),
-                    savedItinerariesCount = 2
-                )
-            ),
-            isLoggingOut = false,
-            onRetry = {},
-            onEditProfile = {},
-            onRemoveSavedItem = {},
-            onPoiClick = {},
-            onRouteClick = {},
-            onConfirmLogout = {}
-        )
+                        savedItinerariesCount = 2
+                    )
+                ),
+                isLoggingOut = false,
+                onRetry = {},
+                onEditProfile = {},
+                onRemoveSavedItem = {},
+                onPoiClick = {},
+                onRouteClick = {},
+                onConfirmLogout = {}
+            )
+        }
     }
 }

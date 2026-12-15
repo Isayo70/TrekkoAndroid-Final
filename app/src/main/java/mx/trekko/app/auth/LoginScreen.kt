@@ -38,6 +38,11 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.trekko.app.R
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LanguageToggleChip
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.t
 
 @Composable
 fun LoginScreen(
@@ -45,6 +50,7 @@ fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -57,27 +63,36 @@ fun LoginScreen(
     ) {
         Spacer(Modifier.height(24.dp))
 
-        Text(
-            text = "Trekko",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "Tu itinerario inteligente",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = t(R.string.app_name),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (isEn) "Your smart itinerary" else "Tu itinerario inteligente",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            LanguageToggleChip()
+        }
 
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Bienvenido de nuevo",
+            text = if (isEn) "Welcome back" else "Bienvenido de nuevo",
             style = MaterialTheme.typography.titleLarge
         )
 
         OutlinedTextField(
             value = state.email,
             onValueChange = viewModel::onEmailChange,
-            label = { Text("Correo electrónico") },
+            label = { Text(t(R.string.login_email)) },
             isError = state.emailError != null,
             supportingText = {
                 state.emailError?.let { Text(it) }
@@ -93,7 +108,7 @@ fun LoginScreen(
         OutlinedTextField(
             value = state.password,
             onValueChange = viewModel::onPasswordChange,
-            label = { Text("Contraseña") },
+            label = { Text(t(R.string.login_password)) },
             isError = state.passwordError != null,
             supportingText = {
                 state.passwordError?.let { Text(it) }
@@ -119,7 +134,7 @@ fun LoginScreen(
                 checked = passwordVisible,
                 onCheckedChange = { passwordVisible = it }
             )
-            Text("Mostrar contraseña")
+            Text(if (isEn) "Show password" else "Mostrar contraseña")
         }
 
         state.generalError?.let { error ->
@@ -150,7 +165,7 @@ fun LoginScreen(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text("Entrar")
+                Text(t(R.string.login_submit))
             }
         }
 
@@ -158,15 +173,25 @@ fun LoginScreen(
             onClick = viewModel::useDemoAccount,
             enabled = !state.isLoading
         ) {
-            Text("Usar cuenta demo")
+            Text(if (isEn) "Use demo account" else "Usar cuenta demo")
         }
 
         TextButton(onClick = onRegisterClick) {
-            Text("¿No tienes cuenta? Crear cuenta")
+            Text(
+                if (isEn) {
+                    "Don't have an account? Create account"
+                } else {
+                    "¿No tienes cuenta? Crear cuenta"
+                }
+            )
         }
 
         Text(
-            text = "Cuenta local de demostración: demo@trekko.mx / trekko123",
+            text = if (isEn) {
+                "Local demo account: demo@trekko.mx / trekko123"
+            } else {
+                "Cuenta local de demostración: demo@trekko.mx / trekko123"
+            },
             style = MaterialTheme.typography.labelSmall
         )
     }

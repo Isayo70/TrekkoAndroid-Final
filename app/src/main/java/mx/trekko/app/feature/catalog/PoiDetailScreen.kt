@@ -54,10 +54,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.util.Locale
 import kotlinx.coroutines.launch
+import mx.trekko.app.R
 import mx.trekko.app.common.UiState
 import mx.trekko.app.data.fake.DemoData
 import mx.trekko.app.data.model.Poi
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.ProvideTrekkoLanguage
+import mx.trekko.app.ui.i18n.t
 
 @Composable
 fun PoiDetailScreen(
@@ -71,6 +77,28 @@ fun PoiDetailScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
+    val noPhoneMsg = if (isEn) {
+        "No phone app is available on this device."
+    } else {
+        "No hay una app de teléfono disponible en este dispositivo."
+    }
+    val noWhatsAppMsg = if (isEn) {
+        "Could not open WhatsApp or a browser on this device."
+    } else {
+        "No se pudo abrir WhatsApp o el navegador en este dispositivo."
+    }
+    val noMapsMsg = if (isEn) {
+        "No maps app is available on this device."
+    } else {
+        "No hay una app de mapas disponible en este dispositivo."
+    }
+    val noShareMsg = if (isEn) {
+        "Could not open the share menu."
+    } else {
+        "No se pudo abrir el menú de compartir."
+    }
 
     LaunchedEffect(poiId) {
         viewModel.loadPoi(poiId)
@@ -89,19 +117,19 @@ fun PoiDetailScreen(
         onRetry = viewModel::retry,
         onCall = { poi ->
             val opened = PoiContactHelper.openDialer(context, poi.telefono)
-            if (!opened) showFeedback("No hay una app de teléfono disponible en este dispositivo.")
+            if (!opened) showFeedback(noPhoneMsg)
         },
         onWhatsApp = { poi ->
             val opened = PoiContactHelper.openWhatsApp(context, poi.whatsapp, poi.nombre)
-            if (!opened) showFeedback("No se pudo abrir WhatsApp o el navegador en este dispositivo.")
+            if (!opened) showFeedback(noWhatsAppMsg)
         },
         onDirections = { poi ->
             val opened = PoiContactHelper.openInMaps(context, poi)
-            if (!opened) showFeedback("No hay una app de mapas disponible en este dispositivo.")
+            if (!opened) showFeedback(noMapsMsg)
         },
         onShare = { poi, municipalityName ->
             val shared = PoiContactHelper.sharePoi(context, poi, municipalityName)
-            if (!shared) showFeedback("No se pudo abrir el menú de compartir.")
+            if (!shared) showFeedback(noShareMsg)
         },
         onOpenMap = onOpenMap,
         onRelatedPoiClick = onPoiClick
@@ -123,6 +151,7 @@ fun PoiDetailScreenContent(
     onRelatedPoiClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
     val successContent = (uiState as? UiState.Success)?.data
 
     Scaffold(
@@ -130,12 +159,17 @@ fun PoiDetailScreenContent(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(successContent?.poi?.nombre ?: "Ficha del lugar", maxLines = 1) },
+                title = {
+                    Text(
+                        text = successContent?.poi?.nombre ?: t(R.string.poi_detail_title),
+                        maxLines = 1
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
+                            contentDescription = if (isEn) "Back" else "Volver"
                         )
                     }
                 },
@@ -148,7 +182,7 @@ fun PoiDetailScreenContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
-                                contentDescription = "Compartir lugar"
+                                contentDescription = if (isEn) "Share place" else "Compartir lugar"
                             )
                         }
                     }
@@ -170,7 +204,11 @@ fun PoiDetailScreenContent(
 
             is UiState.Empty, is UiState.Error -> {
                 val message = (uiState as? UiState.Error)?.message
-                    ?: "No encontramos este lugar."
+                    ?: if (isEn) {
+                        "We couldn't find this place."
+                    } else {
+                        "No encontramos este lugar."
+                    }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -180,7 +218,7 @@ fun PoiDetailScreenContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Lugar no disponible",
+                        text = if (isEn) "Place unavailable" else "Lugar no disponible",
                         style = MaterialTheme.typography.titleLarge
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -191,7 +229,7 @@ fun PoiDetailScreenContent(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = onRetry, shape = RoundedCornerShape(12.dp)) {
-                        Text("Reintentar")
+                        Text(t(R.string.action_retry))
                     }
                 }
             }
@@ -247,12 +285,12 @@ fun PoiDetailScreenContent(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Star,
-                                                contentDescription = "Calificación",
+                                                contentDescription = if (isEn) "Rating" else "Calificación",
                                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Text(
-                                                text = String.format("%.1f", poi.calificacion),
+                                                text = String.format(Locale.US, "%.1f", poi.calificacion),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
@@ -292,12 +330,12 @@ fun PoiDetailScreenContent(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             DetailMetricCard(
-                                label = "Costo estimado",
+                                label = if (isEn) "Estimated cost" else "Costo estimado",
                                 value = PoiContactHelper.formatPoiCost(poi.costo, poi.unidadCosto),
                                 modifier = Modifier.weight(1f)
                             )
                             DetailMetricCard(
-                                label = "Duración",
+                                label = if (isEn) "Duration" else "Duración",
                                 value = PoiContactHelper.formatPoiDuration(poi),
                                 modifier = Modifier.weight(1f)
                             )
@@ -307,7 +345,7 @@ fun PoiDetailScreenContent(
                     item(key = "contact_actions") {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
-                                text = "Contacto directo",
+                                text = if (isEn) "Direct contact" else "Contacto directo",
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Row(
@@ -328,7 +366,7 @@ fun PoiDetailScreenContent(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Llamar")
+                                    Text(t(R.string.poi_call))
                                 }
 
                                 FilledTonalButton(
@@ -362,7 +400,13 @@ fun PoiDetailScreenContent(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Cómo llegar en Google Maps")
+                                Text(
+                                    if (isEn) {
+                                        "Directions in Google Maps"
+                                    } else {
+                                        "Cómo llegar en Google Maps"
+                                    }
+                                )
                             }
 
                             if (onOpenMap != null) {
@@ -373,7 +417,13 @@ fun PoiDetailScreenContent(
                                         .fillMaxWidth()
                                         .defaultMinSize(minHeight = 48.dp)
                                 ) {
-                                    Text("Explorar mapa de Trekko")
+                                    Text(
+                                        if (isEn) {
+                                            "Explore Trekko map"
+                                        } else {
+                                            "Explorar mapa de Trekko"
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -399,7 +449,11 @@ fun PoiDetailScreenContent(
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
-                                        text = "Información del lugar",
+                                        text = if (isEn) {
+                                            "Place information"
+                                        } else {
+                                            "Información del lugar"
+                                        },
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                 }
@@ -408,14 +462,23 @@ fun PoiDetailScreenContent(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                DetailInfoRow(label = "Horario", value = poi.horario)
-                                DetailInfoRow(label = "Dirección", value = poi.direccion)
                                 DetailInfoRow(
-                                    label = "Coordenadas",
-                                    value = String.format("%.4f, %.4f", poi.latitud, poi.longitud)
+                                    label = if (isEn) "Hours" else "Horario",
+                                    value = poi.horario
+                                )
+                                DetailInfoRow(
+                                    label = if (isEn) "Address" else "Dirección",
+                                    value = poi.direccion
+                                )
+                                DetailInfoRow(
+                                    label = if (isEn) "Coordinates" else "Coordenadas",
+                                    value = String.format(Locale.US, "%.4f, %.4f", poi.latitud, poi.longitud)
                                 )
                                 if (poi.telefono.isNotBlank()) {
-                                    DetailInfoRow(label = "Teléfono", value = poi.telefono)
+                                    DetailInfoRow(
+                                        label = if (isEn) "Phone" else "Teléfono",
+                                        value = poi.telefono
+                                    )
                                 }
                                 if (poi.autorNombre.isNotBlank()) {
                                     val author = if (poi.autorHandle.isNotBlank()) {
@@ -423,7 +486,10 @@ fun PoiDetailScreenContent(
                                     } else {
                                         poi.autorNombre
                                     }
-                                    DetailInfoRow(label = "Publicado por", value = author)
+                                    DetailInfoRow(
+                                        label = if (isEn) "Published by" else "Publicado por",
+                                        value = author
+                                    )
                                 }
                             }
                         }
@@ -432,7 +498,11 @@ fun PoiDetailScreenContent(
                     if (data.relatedPois.isNotEmpty()) {
                         item(key = "related_header") {
                             Text(
-                                text = "Más en ${data.municipalityName}",
+                                text = if (isEn) {
+                                    "More in ${data.municipalityName}"
+                                } else {
+                                    "Más en ${data.municipalityName}"
+                                },
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -528,25 +598,27 @@ private fun DetailInfoRow(label: String, value: String) {
 @Composable
 private fun PoiDetailScreenPreview() {
     val sample = DemoData.pois.first { it.id == "poi-presa-calles" }
-    MaterialTheme {
-        PoiDetailScreenContent(
-            uiState = UiState.Success(
-                PoiDetailContent(
-                    poi = sample,
-                    categoryName = "Aventura",
-                    municipalityName = "San José de Gracia",
-                    relatedPois = DemoData.pois.filter { it.municipioId == "sjg" && it.id != sample.id }
-                )
-            ),
-            snackbarHostState = remember { SnackbarHostState() },
-            onBack = {},
-            onRetry = {},
-            onCall = {},
-            onWhatsApp = {},
-            onDirections = {},
-            onShare = { _, _ -> },
-            onOpenMap = {},
-            onRelatedPoiClick = {}
-        )
+    ProvideTrekkoLanguage {
+        MaterialTheme {
+            PoiDetailScreenContent(
+                uiState = UiState.Success(
+                    PoiDetailContent(
+                        poi = sample,
+                        categoryName = "Aventura",
+                        municipalityName = "San José de Gracia",
+                        relatedPois = DemoData.pois.filter { it.municipioId == "sjg" && it.id != sample.id }
+                    )
+                ),
+                snackbarHostState = remember { SnackbarHostState() },
+                onBack = {},
+                onRetry = {},
+                onCall = {},
+                onWhatsApp = {},
+                onDirections = {},
+                onShare = { _, _ -> },
+                onOpenMap = {},
+                onRelatedPoiClick = {}
+            )
+        }
     }
 }

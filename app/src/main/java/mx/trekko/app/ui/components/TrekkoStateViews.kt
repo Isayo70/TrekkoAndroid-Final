@@ -19,12 +19,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import mx.trekko.app.R
 import mx.trekko.app.common.UiState
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.t
 import mx.trekko.app.ui.theme.TrekkoDimens
 
 @Composable
 fun TrekkoLoadingView(
-    message: String = "Cargando información...",
+    message: String = if (LocalAppLanguage.current.language == AppLanguage.EN) {
+        "Loading information..."
+    } else {
+        "Cargando información..."
+    },
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -95,6 +103,8 @@ fun TrekkoErrorView(
     modifier: Modifier = Modifier,
     onRetry: (() -> Unit)? = null
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -110,7 +120,7 @@ fun TrekkoErrorView(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "Algo salió mal",
+            text = if (isEn) "Something went wrong" else "Algo salió mal",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
@@ -125,7 +135,7 @@ fun TrekkoErrorView(
         if (onRetry != null) {
             Spacer(modifier = Modifier.height(16.dp))
             TrekkoPrimaryButton(
-                text = "Reintentar",
+                text = t(R.string.action_retry),
                 onClick = onRetry
             )
         }
@@ -139,7 +149,11 @@ fun <T> TrekkoUiStateHost(
     emptyDescription: String,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    loadingMessage: String = "Cargando información...",
+    loadingMessage: String = if (LocalAppLanguage.current.language == AppLanguage.EN) {
+        "Loading information..."
+    } else {
+        "Cargando información..."
+    },
     content: @Composable (T) -> Unit
 ) {
     when (state) {

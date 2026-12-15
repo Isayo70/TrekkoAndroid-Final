@@ -60,10 +60,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 import kotlinx.coroutines.launch
+import mx.trekko.app.R
 import mx.trekko.app.common.UiState
 import mx.trekko.app.data.fake.DemoData
 import mx.trekko.app.data.model.Poi
 import mx.trekko.app.feature.catalog.PoiContactHelper
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.ProvideTrekkoLanguage
+import mx.trekko.app.ui.i18n.t
 
 @Composable
 fun MapScreen(
@@ -75,6 +80,12 @@ fun MapScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+    val noMapsAppMessage = if (isEn) {
+        "No maps app is available on this device."
+    } else {
+        "No hay una app de mapas disponible en este dispositivo."
+    }
 
     MapScreenContent(
         uiState = uiState,
@@ -90,7 +101,7 @@ fun MapScreen(
             val opened = PoiContactHelper.openInMaps(context, poi)
             if (!opened) {
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar("No hay una app de mapas disponible en este dispositivo.")
+                    snackbarHostState.showSnackbar(noMapsAppMessage)
                 }
             }
         }
@@ -112,17 +123,19 @@ fun MapScreenContent(
     onOpenExternalMaps: (Poi) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Mapa de destinos") },
+                title = { Text(t(R.string.map_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
+                            contentDescription = if (isEn) "Back" else "Volver"
                         )
                     }
                 }
@@ -143,7 +156,11 @@ fun MapScreenContent(
 
             is UiState.Empty, is UiState.Error -> {
                 val message = (uiState as? UiState.Error)?.message
-                    ?: "No hay ubicaciones publicadas para mostrar en el mapa."
+                    ?: if (isEn) {
+                        "No published locations to display on the map."
+                    } else {
+                        "No hay ubicaciones publicadas para mostrar en el mapa."
+                    }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -153,7 +170,7 @@ fun MapScreenContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Sin puntos en el mapa",
+                        text = if (isEn) "No points on the map" else "Sin puntos en el mapa",
                         style = MaterialTheme.typography.titleLarge
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -164,7 +181,7 @@ fun MapScreenContent(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = onRetry, shape = RoundedCornerShape(12.dp)) {
-                        Text("Reintentar")
+                        Text(t(R.string.action_retry))
                     }
                 }
             }
@@ -198,7 +215,11 @@ fun MapScreenContent(
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                     Text(
-                                        text = "Vista de coordenadas locales activa (MAP_ENABLED = false). Puedes abrir cualquier punto en Google Maps.",
+                                        text = if (isEn) {
+                                            "Local coordinates view active (MAP_ENABLED = false). You can open any point in Google Maps."
+                                        } else {
+                                            "Vista de coordenadas locales activa (MAP_ENABLED = false). Puedes abrir cualquier punto en Google Maps."
+                                        },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
@@ -217,7 +238,9 @@ fun MapScreenContent(
                                     FilterChip(
                                         selected = content.selectedMunicipalityId == null,
                                         onClick = { onSelectMunicipality(null) },
-                                        label = { Text("Todos los municipios") }
+                                        label = {
+                                            Text(if (isEn) "All municipalities" else "Todos los municipios")
+                                        }
                                     )
                                 }
                                 items(content.municipalities, key = { it.id }) { municipality ->
@@ -241,7 +264,7 @@ fun MapScreenContent(
                                     FilterChip(
                                         selected = content.selectedCategoryId == null,
                                         onClick = { onSelectCategory(null) },
-                                        label = { Text("Todas las categorías") }
+                                        label = { Text(t(R.string.home_all_categories)) }
                                     )
                                 }
                                 items(content.categories, key = { it.id }) { category ->
@@ -265,16 +288,20 @@ fun MapScreenContent(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    text = "Sin destinos en esta zona",
+                                    text = if (isEn) "No destinations in this area" else "Sin destinos en esta zona",
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
-                                    text = "Limpia los filtros para ver todos los lugares de Aguascalientes.",
+                                    text = if (isEn) {
+                                        "Clear the filters to see all places in Aguascalientes."
+                                    } else {
+                                        "Limpia los filtros para ver todos los lugares de Aguascalientes."
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Button(onClick = onClearFilters, shape = RoundedCornerShape(12.dp)) {
-                                    Text("Limpiar filtros")
+                                    Text(t(R.string.home_clear_filters))
                                 }
                             }
                         }
@@ -303,7 +330,11 @@ fun MapScreenContent(
 
                         item(key = "pins_list_header") {
                             Text(
-                                text = "Puntos visibles (${content.pins.size})",
+                                text = if (isEn) {
+                                    "Visible points (${content.pins.size})"
+                                } else {
+                                    "Puntos visibles (${content.pins.size})"
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(horizontal = 24.dp)
                             )
@@ -476,7 +507,9 @@ private fun SelectedPinCard(
     onOpenExternalMaps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
     val poi = pin.poi
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -558,7 +591,7 @@ private fun SelectedPinCard(
                         .weight(1f)
                         .defaultMinSize(minHeight = 48.dp)
                 ) {
-                    Text("Ver ficha")
+                    Text(if (isEn) "View details" else "Ver ficha")
                 }
                 OutlinedButton(
                     onClick = onOpenExternalMaps,
@@ -573,7 +606,7 @@ private fun SelectedPinCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Cómo llegar")
+                    Text(if (isEn) "Directions" else "Cómo llegar")
                 }
             }
         }
@@ -588,26 +621,28 @@ private fun MapScreenPreview() {
         categoryNames = DemoData.categories.associate { it.id to it.nombre },
         municipalityNames = DemoData.municipalities.associate { it.id to it.nombre }
     )
-    MaterialTheme {
-        MapScreenContent(
-            uiState = UiState.Success(
-                MapContent(
-                    isNativeMapEnabled = false,
-                    municipalities = DemoData.municipalities,
-                    categories = DemoData.categories,
-                    pins = pins,
-                    selectedPinId = pins.firstOrNull()?.poi?.id
-                )
-            ),
-            snackbarHostState = remember { SnackbarHostState() },
-            onBack = {},
-            onRetry = {},
-            onSelectMunicipality = {},
-            onSelectCategory = {},
-            onClearFilters = {},
-            onSelectPin = {},
-            onOpenPoiDetail = {},
-            onOpenExternalMaps = {}
-        )
+    ProvideTrekkoLanguage {
+        MaterialTheme {
+            MapScreenContent(
+                uiState = UiState.Success(
+                    MapContent(
+                        isNativeMapEnabled = false,
+                        municipalities = DemoData.municipalities,
+                        categories = DemoData.categories,
+                        pins = pins,
+                        selectedPinId = pins.firstOrNull()?.poi?.id
+                    )
+                ),
+                snackbarHostState = remember { SnackbarHostState() },
+                onBack = {},
+                onRetry = {},
+                onSelectMunicipality = {},
+                onSelectCategory = {},
+                onClearFilters = {},
+                onSelectPin = {},
+                onOpenPoiDetail = {},
+                onOpenExternalMaps = {}
+            )
+        }
     }
 }

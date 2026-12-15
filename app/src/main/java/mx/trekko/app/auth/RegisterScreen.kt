@@ -38,6 +38,11 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.trekko.app.R
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LanguageToggleChip
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.t
 
 @Composable
 fun RegisterScreen(
@@ -45,6 +50,7 @@ fun RegisterScreen(
     viewModel: RegisterViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -57,20 +63,33 @@ fun RegisterScreen(
     ) {
         Spacer(Modifier.height(24.dp))
 
-        Text(
-            text = "Crear cuenta",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "Tu itinerario inteligente empieza aquí.",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = t(R.string.login_register),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (isEn) {
+                        "Your smart itinerary starts here."
+                    } else {
+                        "Tu itinerario inteligente empieza aquí."
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            LanguageToggleChip()
+        }
 
         OutlinedTextField(
             value = state.nombre,
             onValueChange = viewModel::onNombreChange,
-            label = { Text("Nombre") },
+            label = { Text(if (isEn) "Name" else "Nombre") },
             isError = state.nombreError != null,
             supportingText = { state.nombreError?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(
@@ -84,7 +103,7 @@ fun RegisterScreen(
         OutlinedTextField(
             value = state.email,
             onValueChange = viewModel::onEmailChange,
-            label = { Text("Correo electrónico") },
+            label = { Text(t(R.string.login_email)) },
             isError = state.emailError != null,
             supportingText = { state.emailError?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(
@@ -98,11 +117,11 @@ fun RegisterScreen(
         OutlinedTextField(
             value = state.password,
             onValueChange = viewModel::onPasswordChange,
-            label = { Text("Contraseña") },
+            label = { Text(t(R.string.login_password)) },
             isError = state.passwordError != null,
             supportingText = {
                 state.passwordError?.let { Text(it) }
-                    ?: Text("Mínimo 6 caracteres")
+                    ?: Text(if (isEn) "Minimum 6 characters" else "Mínimo 6 caracteres")
             },
             visualTransformation = if (passwordVisible) {
                 VisualTransformation.None
@@ -120,7 +139,7 @@ fun RegisterScreen(
         OutlinedTextField(
             value = state.confirmPassword,
             onValueChange = viewModel::onConfirmChange,
-            label = { Text("Confirmar contraseña") },
+            label = { Text(if (isEn) "Confirm password" else "Confirmar contraseña") },
             isError = state.confirmError != null,
             supportingText = { state.confirmError?.let { Text(it) } },
             visualTransformation = if (passwordVisible) {
@@ -144,7 +163,7 @@ fun RegisterScreen(
                 checked = passwordVisible,
                 onCheckedChange = { passwordVisible = it }
             )
-            Text("Mostrar contraseñas")
+            Text(if (isEn) "Show passwords" else "Mostrar contraseñas")
         }
 
         state.generalError?.let { error ->
@@ -175,12 +194,12 @@ fun RegisterScreen(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text("Crear cuenta")
+                Text(t(R.string.login_register))
             }
         }
 
         TextButton(onClick = onLoginClick, enabled = !state.isLoading) {
-            Text("Ya tengo cuenta")
+            Text(if (isEn) "I already have an account" else "Ya tengo cuenta")
         }
     }
 }

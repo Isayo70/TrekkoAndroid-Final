@@ -1,5 +1,6 @@
 package mx.trekko.app.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -24,6 +25,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import mx.trekko.app.R
 import mx.trekko.app.feature.catalog.CatalogScreen
 import mx.trekko.app.feature.catalog.PoiDetailScreen
 import mx.trekko.app.feature.home.HomeScreen
@@ -33,6 +35,7 @@ import mx.trekko.app.feature.itineraries.ItineraryDetailScreen
 import mx.trekko.app.feature.map.MapScreen
 import mx.trekko.app.feature.profile.ProfileEditScreen
 import mx.trekko.app.feature.profile.ProfileScreen
+import mx.trekko.app.ui.i18n.t
 
 private val topLevelRoutes: Set<NavKey> = setOf(
     HomeRoute,
@@ -43,13 +46,13 @@ private val topLevelRoutes: Set<NavKey> = setOf(
 
 private enum class TopLevelDestination(
     val route: NavKey,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector
 ) {
-    HOME(HomeRoute, "Inicio", Icons.Default.Home),
-    CATALOG(CatalogRoute, "Directorio", Icons.AutoMirrored.Filled.List),
-    ITINERARIES(ItinerariesRoute, "Itinerarios", Icons.Default.Star),
-    PROFILE(ProfileRoute, "Cuenta", Icons.Default.Person)
+    HOME(HomeRoute, R.string.nav_home, Icons.Default.Home),
+    CATALOG(CatalogRoute, R.string.nav_directory, Icons.AutoMirrored.Filled.List),
+    ITINERARIES(ItinerariesRoute, R.string.nav_itineraries, Icons.Default.Star),
+    PROFILE(ProfileRoute, R.string.nav_account, Icons.Default.Person)
 }
 
 @Composable
@@ -76,16 +79,17 @@ fun MainNavHost(session: SessionState.LoggedIn) {
             if (currentRoute in topLevelRoutes) {
                 NavigationBar {
                     TopLevelDestination.entries.forEach { destination ->
+                        val label = t(destination.labelRes)
                         NavigationBarItem(
                             selected = currentTab == destination.ordinal,
                             onClick = { currentTab = destination.ordinal },
                             icon = {
                                 Icon(
                                     imageVector = destination.icon,
-                                    contentDescription = destination.label
+                                    contentDescription = label
                                 )
                             },
-                            label = { Text(destination.label) }
+                            label = { Text(label) }
                         )
                     }
                 }

@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -22,7 +22,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("boolean", "USE_FAKE_DATA", "true")
+        buildConfigField("boolean", "USE_FAKE_DATA", "false")
         buildConfigField("boolean", "MAP_ENABLED", "false")
         buildConfigField("boolean", "HOST_PANEL_ENABLED", "false")
     }

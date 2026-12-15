@@ -36,6 +36,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.trekko.app.common.Formatters
 import mx.trekko.app.data.model.Itinerary
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
 
 private val TrekkoDeepBlue = Color(0xFF0A3641)
 private val TrekkoGreen = Color(0xFF00A86B)
@@ -48,6 +50,7 @@ fun ItinerariesScreen(
     viewModel: ItinerariesViewModel = hiltViewModel()
 ) {
     val itineraries by viewModel.savedItineraries.collectAsStateWithLifecycle()
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
 
     Column(
         modifier = Modifier
@@ -56,13 +59,17 @@ fun ItinerariesScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Mis itinerarios",
+            text = if (isEn) "My itineraries" else "Mis itinerarios",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = TrekkoDeepBlue
         )
         Text(
-            text = "Disponibles sin conexión en tu dispositivo",
+            text = if (isEn) {
+                "Available offline on your device"
+            } else {
+                "Disponibles sin conexión en tu dispositivo"
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )
@@ -77,7 +84,10 @@ fun ItinerariesScreen(
         ) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(Modifier.padding(horizontal = 4.dp))
-            Text("Generar nuevo itinerario", fontWeight = FontWeight.SemiBold)
+            Text(
+                text = if (isEn) "Generate new itinerary" else "Generar nuevo itinerario",
+                fontWeight = FontWeight.SemiBold
+            )
         }
 
         if (itineraries.isEmpty()) {
@@ -92,13 +102,21 @@ fun ItinerariesScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Aún no tienes itinerarios guardados",
+                        text = if (isEn) {
+                            "No saved itineraries yet"
+                        } else {
+                            "Aún no tienes itinerarios guardados"
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = TrekkoDeepBlue
                     )
                     Text(
-                        text = "Crea tu primera ruta con presupuesto y consúltala incluso sin señal.",
+                        text = if (isEn) {
+                            "Create your first route with a budget and view it even without signal."
+                        } else {
+                            "Crea tu primera ruta con presupuesto y consúltala incluso sin señal."
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.Gray
                     )
@@ -112,6 +130,7 @@ fun ItinerariesScreen(
                 items(itineraries, key = { it.id }) { itinerary ->
                     ItineraryCard(
                         itinerary = itinerary,
+                        isEn = isEn,
                         onClick = { onOpen(itinerary.id) },
                         onDelete = { viewModel.deleteItinerary(itinerary.id) }
                     )
@@ -124,9 +143,16 @@ fun ItinerariesScreen(
 @Composable
 private fun ItineraryCard(
     itinerary: Itinerary,
+    isEn: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val stopsLabel = if (isEn) {
+        if (itinerary.paradas.size == 1) "stop" else "stops"
+    } else {
+        if (itinerary.paradas.size == 1) "parada" else "paradas"
+    }
+
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, TrekkoBorder),
@@ -157,7 +183,7 @@ private fun ItineraryCard(
                     )
                 }
                 Text(
-                    text = "${itinerary.paradas.size} paradas · ${Formatters.duration(itinerary.duracionTotalMin)}",
+                    text = "${itinerary.paradas.size} $stopsLabel · ${Formatters.duration(itinerary.duracionTotalMin)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray
                 )
@@ -188,7 +214,7 @@ private fun ItineraryCard(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Eliminar itinerario",
+                    contentDescription = if (isEn) "Delete itinerary" else "Eliminar itinerario",
                     tint = Color.Gray
                 )
             }

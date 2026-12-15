@@ -38,6 +38,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.trekko.app.common.Formatters
 import mx.trekko.app.data.model.ItineraryStop
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
 
 private val DetailDeepBlue = Color(0xFF0A3641)
 private val DetailGreen = Color(0xFF00A86B)
@@ -50,6 +52,7 @@ fun ItineraryDetailScreen(
     viewModel: ItinerariesViewModel = hiltViewModel()
 ) {
     val state by viewModel.detailState.collectAsStateWithLifecycle()
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
 
     LaunchedEffect(itineraryId) {
         viewModel.loadItinerary(itineraryId)
@@ -65,12 +68,12 @@ fun ItineraryDetailScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Volver",
+                    contentDescription = if (isEn) "Back" else "Volver",
                     tint = DetailDeepBlue
                 )
             }
             Text(
-                text = "Detalle del itinerario",
+                text = if (isEn) "Itinerary details" else "Detalle del itinerario",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = DetailDeepBlue
@@ -86,7 +89,7 @@ fun ItineraryDetailScreen(
 
             state.itinerary == null -> {
                 Text(
-                    text = "No se encontró el itinerario.",
+                    text = if (isEn) "Itinerary not found." else "No se encontró el itinerario.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.Gray
                 )
@@ -120,13 +123,21 @@ fun ItineraryDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Costo: ${Formatters.money(itinerary.costoTotal)}",
+                                text = if (isEn) {
+                                    "Cost: ${Formatters.money(itinerary.costoTotal)}"
+                                } else {
+                                    "Costo: ${Formatters.money(itinerary.costoTotal)}"
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF7CF2C2)
                             )
                             Text(
-                                text = "Duración: ${Formatters.duration(itinerary.duracionTotalMin)}",
+                                text = if (isEn) {
+                                    "Duration: ${Formatters.duration(itinerary.duracionTotalMin)}"
+                                } else {
+                                    "Duración: ${Formatters.duration(itinerary.duracionTotalMin)}"
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White
                             )
@@ -139,13 +150,18 @@ fun ItineraryDetailScreen(
                     modifier = Modifier.weight(1f)
                 ) {
                     items(itinerary.paradas, key = { "${it.orden}-${it.poiId}" }) { stop ->
-                        StopItemCard(stop)
+                        StopItemCard(stop = stop, isEn = isEn)
                     }
                 }
 
                 state.savedMessage?.let { msg ->
+                    val displayMsg = if (isEn && msg.contains("guardado", ignoreCase = true)) {
+                        "Itinerary saved offline on your device"
+                    } else {
+                        msg
+                    }
                     Text(
-                        text = msg,
+                        text = displayMsg,
                         color = DetailGreen,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.bodyMedium
@@ -162,7 +178,14 @@ fun ItineraryDetailScreen(
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null)
                     Spacer(Modifier.padding(horizontal = 4.dp))
-                    Text("Guardar sin conexión (Room)", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = if (isEn) {
+                            "Save offline (Room)"
+                        } else {
+                            "Guardar sin conexión (Room)"
+                        },
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
@@ -170,7 +193,7 @@ fun ItineraryDetailScreen(
 }
 
 @Composable
-private fun StopItemCard(stop: ItineraryStop) {
+private fun StopItemCard(stop: ItineraryStop, isEn: Boolean) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, DetailBorder),
@@ -199,7 +222,11 @@ private fun StopItemCard(stop: ItineraryStop) {
                     )
                 }
                 Text(
-                    text = if (stop.costo == 0.0) "Gratis" else Formatters.money(stop.costo),
+                    text = if (stop.costo == 0.0) {
+                        if (isEn) "Free" else "Gratis"
+                    } else {
+                        Formatters.money(stop.costo)
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = DetailDeepBlue
@@ -219,7 +246,11 @@ private fun StopItemCard(stop: ItineraryStop) {
                 )
             }
             Text(
-                text = "Visita estimada: ${Formatters.duration(stop.duracionMin)}",
+                text = if (isEn) {
+                    "Estimated visit: ${Formatters.duration(stop.duracionMin)}"
+                } else {
+                    "Visita estimada: ${Formatters.duration(stop.duracionMin)}"
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.Gray
             )

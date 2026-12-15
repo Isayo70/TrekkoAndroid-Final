@@ -30,9 +30,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.trekko.app.R
 import mx.trekko.app.navigation.SessionState
 import mx.trekko.app.ui.components.TrekkoPrimaryButton
 import mx.trekko.app.ui.components.TrekkoSecondaryButton
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.ProvideTrekkoLanguage
+import mx.trekko.app.ui.i18n.t
 import mx.trekko.app.ui.theme.TrekkoDimens
 import mx.trekko.app.ui.theme.TrekkoTheme
 
@@ -73,12 +78,23 @@ fun ProfileEditScreenContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+    val displayMode = if (isEn) {
+        when (state.modoLabel.trim().lowercase()) {
+            "explorador" -> "Explorer"
+            "anfitrión", "anfitrion" -> "Host"
+            else -> state.modoLabel
+        }
+    } else {
+        state.modoLabel
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Editar cuenta") },
+                title = { Text(if (isEn) "Edit account" else "Editar cuenta") },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -86,7 +102,7 @@ fun ProfileEditScreenContent(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver a cuenta"
+                            contentDescription = if (isEn) "Back to account" else "Volver a cuenta"
                         )
                     }
                 },
@@ -108,7 +124,11 @@ fun ProfileEditScreenContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Actualiza el nombre visible de tu perfil en Trekko.",
+                text = if (isEn) {
+                    "Update your display name on Trekko."
+                } else {
+                    "Actualiza el nombre visible de tu perfil en Trekko."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -116,10 +136,14 @@ fun ProfileEditScreenContent(
             OutlinedTextField(
                 value = state.nombreInput,
                 onValueChange = onNameChange,
-                label = { Text("Nombre completo") },
+                label = { Text(if (isEn) "Full name" else "Nombre completo") },
                 isError = state.nombreError != null,
                 supportingText = {
-                    val helper = state.nombreError ?: "Entre 2 y 60 caracteres, sin etiquetas HTML."
+                    val helper = state.nombreError ?: if (isEn) {
+                        "Between 2 and 60 characters, no HTML tags."
+                    } else {
+                        "Entre 2 y 60 caracteres, sin etiquetas HTML."
+                    }
                     Text(helper)
                 },
                 singleLine = true,
@@ -131,8 +155,16 @@ fun ProfileEditScreenContent(
             OutlinedTextField(
                 value = state.correo,
                 onValueChange = {},
-                label = { Text("Correo electrónico") },
-                supportingText = { Text("El correo no se puede modificar desde la aplicación.") },
+                label = { Text(t(R.string.login_email)) },
+                supportingText = {
+                    Text(
+                        if (isEn) {
+                            "Email cannot be changed from the app."
+                        } else {
+                            "El correo no se puede modificar desde la aplicación."
+                        }
+                    )
+                },
                 enabled = false,
                 singleLine = true,
                 shape = RoundedCornerShape(TrekkoDimens.ButtonCornerRadius),
@@ -140,10 +172,18 @@ fun ProfileEditScreenContent(
             )
 
             OutlinedTextField(
-                value = state.modoLabel,
+                value = displayMode,
                 onValueChange = {},
-                label = { Text("Modo de cuenta") },
-                supportingText = { Text("El modo de cuenta es administrado por la plataforma.") },
+                label = { Text(if (isEn) "Account mode" else "Modo de cuenta") },
+                supportingText = {
+                    Text(
+                        if (isEn) {
+                            "Account mode is managed by the platform."
+                        } else {
+                            "El modo de cuenta es administrado por la plataforma."
+                        }
+                    )
+                },
                 enabled = false,
                 singleLine = true,
                 shape = RoundedCornerShape(TrekkoDimens.ButtonCornerRadius),
@@ -153,13 +193,13 @@ fun ProfileEditScreenContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             TrekkoPrimaryButton(
-                text = "Guardar cambios",
+                text = t(R.string.action_save),
                 onClick = onSave,
                 loading = state.isSaving
             )
 
             TrekkoSecondaryButton(
-                text = "Cancelar",
+                text = t(R.string.action_cancel),
                 onClick = onBack,
                 enabled = !state.isSaving
             )
@@ -170,16 +210,18 @@ fun ProfileEditScreenContent(
 @Preview(showBackground = true, name = "Editar Cuenta - Claro")
 @Composable
 private fun ProfileEditLightPreview() {
-    TrekkoTheme(darkTheme = false) {
-        ProfileEditScreenContent(
-            state = ProfileEditUiState(
-                nombreInput = "Harold Isai",
-                correo = "demo@trekko.mx",
-                modoLabel = "Explorador"
-            ),
-            onNameChange = {},
-            onSave = {},
-            onBack = {}
-        )
+    ProvideTrekkoLanguage {
+        TrekkoTheme(darkTheme = false) {
+            ProfileEditScreenContent(
+                state = ProfileEditUiState(
+                    nombreInput = "Harold Isai",
+                    correo = "demo@trekko.mx",
+                    modoLabel = "Explorador"
+                ),
+                onNameChange = {},
+                onSave = {},
+                onBack = {}
+            )
+        }
     }
 }

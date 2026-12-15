@@ -1,5 +1,6 @@
 package mx.trekko.app
 
+import mx.trekko.app.ui.i18n.ProvideTrekkoLanguage
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,10 +19,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            TrekkoTheme {
-                val sessionViewModel: SessionViewModel = hiltViewModel()
-                val sessionState by sessionViewModel.state.collectAsStateWithLifecycle()
-                TrekkoAppRoot(sessionState = sessionState)
+            ProvideTrekkoLanguage {
+                TrekkoTheme {
+                    val sessionViewModel: SessionViewModel = hiltViewModel()
+                    val sessionState by sessionViewModel.state.collectAsStateWithLifecycle()
+                    TrekkoAppRoot(sessionState = sessionState)
+                }
             }
         }
     }

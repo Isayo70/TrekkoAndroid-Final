@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mx.trekko.app.R
 import mx.trekko.app.common.UiState
 import mx.trekko.app.data.fake.DemoData
 import mx.trekko.app.navigation.SessionState
@@ -50,6 +51,11 @@ import mx.trekko.app.ui.components.TrekkoPoiCard
 import mx.trekko.app.ui.components.TrekkoRouteCard
 import mx.trekko.app.ui.components.TrekkoSectionHeader
 import mx.trekko.app.ui.components.TrekkoUiStateHost
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LanguageToggleChip
+import mx.trekko.app.ui.i18n.LocalAppLanguage
+import mx.trekko.app.ui.i18n.ProvideTrekkoLanguage
+import mx.trekko.app.ui.i18n.t
 import mx.trekko.app.ui.theme.TrekkoDimens
 import mx.trekko.app.ui.theme.TrekkoTheme
 
@@ -103,16 +109,26 @@ fun HomeScreenContent(
     onRouteClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
         TrekkoUiStateHost(
             state = uiState,
-            emptyTitle = "Sin destinos disponibles",
-            emptyDescription = "Aún no hay lugares publicados para mostrar en Inicio.",
+            emptyTitle = t(R.string.empty_results),
+            emptyDescription = if (isEn) {
+                "There are no published places to show on Home yet."
+            } else {
+                "Aún no hay lugares publicados para mostrar en Inicio."
+            },
             onRetry = onRetry,
-            loadingMessage = "Cargando destinos de Aguascalientes...",
+            loadingMessage = if (isEn) {
+                "Loading destinations in Aguascalientes..."
+            } else {
+                "Cargando destinos de Aguascalientes..."
+            },
             modifier = Modifier.fillMaxSize()
         ) { content ->
             LazyColumn(
@@ -135,11 +151,11 @@ fun HomeScreenContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = TrekkoDimens.ScreenHorizontalPadding),
-                        placeholder = { Text("Buscar destinos, pueblos o rutas...") },
+                        placeholder = { Text(t(R.string.home_search_hint)) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
-                                contentDescription = "Buscar"
+                                contentDescription = if (isEn) "Search" else "Buscar"
                             )
                         },
                         trailingIcon = {
@@ -150,7 +166,7 @@ fun HomeScreenContent(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
-                                        contentDescription = "Limpiar búsqueda"
+                                        contentDescription = if (isEn) "Clear search" else "Limpiar búsqueda"
                                     )
                                 }
                             }
@@ -168,15 +184,15 @@ fun HomeScreenContent(
                         horizontalArrangement = Arrangement.spacedBy(TrekkoDimens.ItemSpacing)
                     ) {
                         QuickActionCard(
-                            title = "Directorio",
-                            subtitle = "Explorar POIs",
+                            title = t(R.string.home_quick_directory),
+                            subtitle = t(R.string.home_quick_directory_sub),
                             icon = Icons.AutoMirrored.Filled.List,
                             onClick = onCatalog,
                             modifier = Modifier.weight(1f)
                         )
                         QuickActionCard(
-                            title = "Itinerarios",
-                            subtitle = "Planear viaje",
+                            title = t(R.string.home_quick_itineraries),
+                            subtitle = t(R.string.home_quick_itineraries_sub),
                             icon = Icons.Default.Star,
                             onClick = onItineraries,
                             modifier = Modifier.weight(1f)
@@ -188,7 +204,7 @@ fun HomeScreenContent(
                     item(key = "municipalities") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                text = "Pueblos y municipios",
+                                text = t(R.string.home_municipalities),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = TrekkoDimens.ScreenHorizontalPadding)
@@ -201,7 +217,7 @@ fun HomeScreenContent(
                                     FilterChip(
                                         selected = content.selectedMunicipalityId == null,
                                         onClick = { onSelectMunicipality(null) },
-                                        label = { Text("Todos") }
+                                        label = { Text(t(R.string.home_all)) }
                                     )
                                 }
                                 items(content.municipalities, key = { it.id }) { municipality ->
@@ -226,7 +242,7 @@ fun HomeScreenContent(
                                 FilterChip(
                                     selected = content.selectedCategoryId == null,
                                     onClick = { onSelectCategory(null) },
-                                    label = { Text("Todas las categorías") }
+                                    label = { Text(t(R.string.home_all_categories)) }
                                 )
                             }
                             items(content.categories, key = { it.id }) { category ->
@@ -243,9 +259,13 @@ fun HomeScreenContent(
                 if (!content.hasAnyResults && content.hasActiveFilters) {
                     item(key = "empty_filters") {
                         TrekkoEmptyView(
-                            title = "Sin coincidencias",
-                            description = "No encontramos lugares ni rutas con los filtros seleccionados.",
-                            actionLabel = "Limpiar filtros",
+                            title = t(R.string.empty_results),
+                            description = if (isEn) {
+                                "No places or routes match the selected filters."
+                            } else {
+                                "No encontramos lugares ni rutas con los filtros seleccionados."
+                            },
+                            actionLabel = t(R.string.home_clear_filters),
                             onAction = onClearFilters
                         )
                     }
@@ -254,9 +274,9 @@ fun HomeScreenContent(
                         item(key = "featured_section") {
                             Column(verticalArrangement = Arrangement.spacedBy(TrekkoDimens.ItemSpacing)) {
                                 TrekkoSectionHeader(
-                                    title = "Destacados",
-                                    subtitle = "Imperdibles en Aguascalientes",
-                                    actionLabel = "Ver todo",
+                                    title = t(R.string.home_featured),
+                                    subtitle = t(R.string.home_featured_sub),
+                                    actionLabel = t(R.string.home_see_all),
                                     onAction = onCatalog,
                                     modifier = Modifier.padding(horizontal = TrekkoDimens.ScreenHorizontalPadding)
                                 )
@@ -285,9 +305,9 @@ fun HomeScreenContent(
                     if (content.routes.isNotEmpty()) {
                         item(key = "routes_header") {
                             TrekkoSectionHeader(
-                                title = "Rutas recomendadas",
-                                subtitle = "Ordenadas por calificación",
-                                actionLabel = "Itinerarios",
+                                title = t(R.string.home_routes),
+                                subtitle = t(R.string.home_routes_sub),
+                                actionLabel = t(R.string.home_quick_itineraries),
                                 onAction = onItineraries,
                                 modifier = Modifier.padding(horizontal = TrekkoDimens.ScreenHorizontalPadding)
                             )
@@ -308,9 +328,13 @@ fun HomeScreenContent(
                     if (content.lodgingPois.isNotEmpty()) {
                         item(key = "lodging_header") {
                             TrekkoSectionHeader(
-                                title = "Hospedajes",
-                                subtitle = "Estancias para tu escapada",
-                                actionLabel = "Directorio",
+                                title = t(R.string.home_lodging),
+                                subtitle = if (isEn) {
+                                    "Stays for your getaway"
+                                } else {
+                                    "Estancias para tu escapada"
+                                },
+                                actionLabel = t(R.string.home_quick_directory),
                                 onAction = onCatalog,
                                 modifier = Modifier.padding(horizontal = TrekkoDimens.ScreenHorizontalPadding)
                             )
@@ -319,7 +343,7 @@ fun HomeScreenContent(
                             TrekkoPoiCard(
                                 poi = poi,
                                 categoryLabel = content.categoryNames[poi.categoriaId]
-                                    ?: "Hospedaje",
+                                    ?: t(R.string.home_lodging),
                                 municipalityLabel = content.municipalityNames[poi.municipioId]
                                     ?: poi.municipioId,
                                 isSaved = poi.id in content.savedIds,
@@ -341,7 +365,10 @@ private fun HomeHeader(
     onProfile: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val firstName = userName.trim().substringBefore(" ").ifBlank { "Explorador" }
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+    val firstName = userName.trim().substringBefore(" ").ifBlank {
+        if (isEn) "Explorer" else "Explorador"
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -350,30 +377,36 @@ private fun HomeHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Hola, $firstName",
+                text = t(R.string.home_greeting, firstName),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Aguascalientes y sus Pueblos Mágicos",
+                text = t(R.string.home_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(
-                onClick = onProfile,
-                modifier = Modifier.size(TrekkoDimens.MinTouchTarget)
+            LanguageToggleChip()
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer
             ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "Ir a mi cuenta",
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                IconButton(
+                    onClick = onProfile,
+                    modifier = Modifier.size(TrekkoDimens.MinTouchTarget)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = t(R.string.nav_account),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
         }
     }
@@ -437,22 +470,24 @@ private fun HomeScreenLightPreview() {
         municipalityNames = DemoData.municipalities.associate { it.id to it.nombre }
     )
 
-    TrekkoTheme(darkTheme = false) {
-        HomeScreenContent(
-            userName = "Harold Isai",
-            uiState = UiState.Success(previewContent),
-            onRetry = {},
-            onSearchQueryChange = {},
-            onSelectMunicipality = {},
-            onSelectCategory = {},
-            onClearFilters = {},
-            onToggleSaved = {},
-            onCatalog = {},
-            onItineraries = {},
-            onProfile = {},
-            onPoiClick = {},
-            onRouteClick = {}
-        )
+    ProvideTrekkoLanguage {
+        TrekkoTheme(darkTheme = false) {
+            HomeScreenContent(
+                userName = "Harold Isai",
+                uiState = UiState.Success(previewContent),
+                onRetry = {},
+                onSearchQueryChange = {},
+                onSelectMunicipality = {},
+                onSelectCategory = {},
+                onClearFilters = {},
+                onToggleSaved = {},
+                onCatalog = {},
+                onItineraries = {},
+                onProfile = {},
+                onPoiClick = {},
+                onRouteClick = {}
+            )
+        }
     }
 }
 
@@ -470,21 +505,23 @@ private fun HomeScreenDarkPreview() {
         municipalityNames = DemoData.municipalities.associate { it.id to it.nombre }
     )
 
-    TrekkoTheme(darkTheme = true) {
-        HomeScreenContent(
-            userName = "Harold Isai",
-            uiState = UiState.Success(previewContent),
-            onRetry = {},
-            onSearchQueryChange = {},
-            onSelectMunicipality = {},
-            onSelectCategory = {},
-            onClearFilters = {},
-            onToggleSaved = {},
-            onCatalog = {},
-            onItineraries = {},
-            onProfile = {},
-            onPoiClick = {},
-            onRouteClick = {}
-        )
+    ProvideTrekkoLanguage {
+        TrekkoTheme(darkTheme = true) {
+            HomeScreenContent(
+                userName = "Harold Isai",
+                uiState = UiState.Success(previewContent),
+                onRetry = {},
+                onSearchQueryChange = {},
+                onSelectMunicipality = {},
+                onSelectCategory = {},
+                onClearFilters = {},
+                onToggleSaved = {},
+                onCatalog = {},
+                onItineraries = {},
+                onProfile = {},
+                onPoiClick = {},
+                onRouteClick = {}
+            )
+        }
     }
 }

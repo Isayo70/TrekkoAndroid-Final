@@ -35,6 +35,8 @@ import java.util.Locale
 import mx.trekko.app.common.Formatters
 import mx.trekko.app.data.model.Poi
 import mx.trekko.app.data.model.Route
+import mx.trekko.app.ui.i18n.AppLanguage
+import mx.trekko.app.ui.i18n.LocalAppLanguage
 import mx.trekko.app.ui.theme.TrekkoDimens
 
 @Composable
@@ -108,6 +110,8 @@ fun TrekkoPoiCard(
     isSaved: Boolean = false,
     onToggleSave: (() -> Unit)? = null
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -130,12 +134,12 @@ fun TrekkoPoiCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TrekkoBadge(
-                        text = categoryLabel,
+                        text = translateCardCategory(categoryLabel, isEn),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     if (poi.calificacion > 0.0) {
-                        RatingTag(rating = poi.calificacion)
+                        RatingTag(rating = poi.calificacion, isEn = isEn)
                     }
                 }
                 if (onToggleSave != null) {
@@ -145,10 +149,10 @@ fun TrekkoPoiCard(
                     ) {
                         Icon(
                             imageVector = if (isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = if (isSaved) {
-                                "Quitar ${poi.nombre} de guardados"
+                            contentDescription = if (isEn) {
+                                if (isSaved) "Remove ${poi.nombre} from saved" else "Save ${poi.nombre}"
                             } else {
-                                "Guardar ${poi.nombre}"
+                                if (isSaved) "Quitar ${poi.nombre} de guardados" else "Guardar ${poi.nombre}"
                             },
                             tint = if (isSaved) {
                                 MaterialTheme.colorScheme.tertiary
@@ -195,7 +199,7 @@ fun TrekkoPoiCard(
                 )
             }
 
-            val priceText = formatPoiCost(poi.costo, poi.unidadCosto)
+            val priceText = formatPoiCost(poi.costo, poi.unidadCosto, isEn)
             val metaText = if (poi.duracionEstimadaMin > 0) {
                 "$priceText · ${Formatters.duration(poi.duracionEstimadaMin)}"
             } else {
@@ -219,7 +223,14 @@ fun TrekkoRouteCard(
     isSaved: Boolean = false,
     onToggleSave: (() -> Unit)? = null
 ) {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
     val isOriginal = route.tipo == "trekko_original"
+    val daysText = if (isEn) {
+        if (route.dias == 1) "day" else "days"
+    } else {
+        if (route.dias == 1) "día" else "días"
+    }
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -242,7 +253,11 @@ fun TrekkoRouteCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TrekkoBadge(
-                        text = if (isOriginal) "Trekko Original" else "Comunitaria",
+                        text = if (isOriginal) {
+                            "Trekko Original"
+                        } else {
+                            if (isEn) "Community" else "Comunitaria"
+                        },
                         containerColor = if (isOriginal) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {
@@ -255,7 +270,7 @@ fun TrekkoRouteCard(
                         }
                     )
                     if (route.calificacion > 0.0) {
-                        RatingTag(rating = route.calificacion)
+                        RatingTag(rating = route.calificacion, isEn = isEn)
                     }
                 }
                 if (onToggleSave != null) {
@@ -265,10 +280,10 @@ fun TrekkoRouteCard(
                     ) {
                         Icon(
                             imageVector = if (isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = if (isSaved) {
-                                "Quitar ${route.titulo} de guardados"
+                            contentDescription = if (isEn) {
+                                if (isSaved) "Remove ${route.titulo} from saved" else "Save ${route.titulo}"
                             } else {
-                                "Guardar ${route.titulo}"
+                                if (isSaved) "Quitar ${route.titulo} de guardados" else "Guardar ${route.titulo}"
                             },
                             tint = if (isSaved) {
                                 MaterialTheme.colorScheme.tertiary
@@ -289,7 +304,7 @@ fun TrekkoRouteCard(
             )
 
             Text(
-                text = "$municipalityLabel · ${route.dias} ${if (route.dias == 1) "día" else "días"} · ${Formatters.duration(route.duracionMin)}",
+                text = "$municipalityLabel · ${route.dias} $daysText · ${Formatters.duration(route.duracionMin)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -310,7 +325,11 @@ fun TrekkoRouteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Costo est. ${Formatters.money(route.costoTotal)}",
+                    text = if (isEn) {
+                        "Est. cost ${Formatters.money(route.costoTotal)}"
+                    } else {
+                        "Costo est. ${Formatters.money(route.costoTotal)}"
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -327,27 +346,63 @@ fun TrekkoRouteCard(
 }
 
 @Composable
-private fun RatingTag(rating: Double) {
+private fun RatingTag(rating: Double, isEn: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = Icons.Default.Star,
-            contentDescription = "Calificación",
+            contentDescription = if (isEn) "Rating" else "Calificación",
             tint = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(2.dp))
         Text(
-            text = String.format(Locale.getDefault(), "%.1f", rating),
+            text = String.format(Locale.US, "%.1f", rating),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
 
-fun formatPoiCost(costo: Double, unidadCosto: String): String {
+private fun translateCardCategory(label: String, isEn: Boolean): String {
+    if (!isEn) return label
+    return when (label.trim().lowercase()) {
+        "aventura" -> "Adventure"
+        "naturaleza" -> "Nature"
+        "cultura" -> "Culture"
+        "gastronomía", "gastronomia" -> "Gastronomy"
+        "hospedaje" -> "Lodging"
+        "historia" -> "History"
+        "religioso", "turismo religioso" -> "Religious"
+        "familia", "familiar" -> "Family"
+        "artesanías", "artesanias" -> "Crafts"
+        "miradores" -> "Viewpoints"
+        "museos" -> "Museums"
+        "viñedos", "vinedos", "enoturismo" -> "Wineries"
+        "entretenimiento" -> "Entertainment"
+        "ecoturismo" -> "Ecotourism"
+        else -> label
+    }
+}
+
+fun formatPoiCost(costo: Double, unidadCosto: String, isEn: Boolean = false): String {
     if (costo <= 0.0 || unidadCosto.equals("Gratis", ignoreCase = true)) {
-        return "Gratis"
+        return if (isEn) "Free" else "Gratis"
     }
     val formatted = Formatters.money(costo)
-    return if (unidadCosto.isBlank()) formatted else "$formatted $unidadCosto"
+    if (unidadCosto.isBlank()) return formatted
+    val translatedUnit = if (isEn) {
+        when (unidadCosto.trim().lowercase()) {
+            "por persona", "/ persona", "persona" -> "per person"
+            "por noche", "/ noche", "noche" -> "per night"
+            "por hora", "/ hora" -> "per hour"
+            "por vehículo", "por vehiculo" -> "per vehicle"
+            "promedio", "aprox.", "aprox" -> "avg."
+            "entrada", "por entrada" -> "entry"
+            "por recorrido", "recorrido" -> "per tour"
+            else -> unidadCosto
+        }
+    } else {
+        unidadCosto
+    }
+    return "$formatted $translatedUnit"
 }

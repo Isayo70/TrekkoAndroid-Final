@@ -1,3 +1,68 @@
 <resources>
     <string name="app_name">Trekko</string>
+
+    <!-- Selector de idioma -->
+    <string name="lang_title">Idioma</string>
+    <string name="lang_subtitle">Cambia el idioma de la aplicación al instante</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_en">English</string>
+
+    <!-- Navegación inferior -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_directory">Directorio</string>
+    <string name="nav_itineraries">Itinerarios</string>
+    <string name="nav_account">Cuenta</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">Aguascalientes y sus Pueblos Mágicos</string>
+    <string name="login_email">Correo electrónico</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_submit">Iniciar sesión</string>
+    <string name="login_register">Crear cuenta</string>
+
+    <!-- Inicio -->
+    <string name="home_greeting">Hola, %1$s</string>
+    <string name="home_subtitle">Aguascalientes y sus Pueblos Mágicos</string>
+    <string name="home_search_hint">Buscar destinos, pueblos o rutas...</string>
+    <string name="home_quick_directory">Directorio</string>
+    <string name="home_quick_directory_sub">Explorar POIs</string>
+    <string name="home_quick_itineraries">Itinerarios</string>
+    <string name="home_quick_itineraries_sub">Planear viaje</string>
+    <string name="home_municipalities">Pueblos y municipios</string>
+    <string name="home_all">Todos</string>
+    <string name="home_all_categories">Todas las categorías</string>
+    <string name="home_featured">Destacados</string>
+    <string name="home_featured_sub">Imperdibles en Aguascalientes</string>
+    <string name="home_see_all">Ver todo</string>
+    <string name="home_routes">Rutas recomendadas</string>
+    <string name="home_routes_sub">Ordenadas por calificación</string>
+    <string name="home_lodging">Hospedajes</string>
+    <string name="home_clear_filters">Limpiar filtros</string>
+
+    <!-- Directorio, Ficha y Mapa -->
+    <string name="dir_title">Directorio</string>
+    <string name="dir_search_hint">Buscar lugar o dirección...</string>
+    <string name="dir_open_map">Mapa</string>
+    <string name="poi_detail_title">Ficha de lugar</string>
+    <string name="poi_open_maps">Abrir en Maps</string>
+    <string name="poi_call">Llamar</string>
+    <string name="poi_share">Compartir</string>
+    <string name="map_title">Mapa de destinos</string>
+
+    <!-- Itinerarios -->
+    <string name="itin_title">Itinerarios</string>
+    <string name="itin_generate">Generar itinerario</string>
+    <string name="itin_offline_ready">Disponible sin conexión</string>
+
+    <!-- Cuenta -->
+    <string name="account_title">Cuenta</string>
+    <string name="account_edit">Editar nombre</string>
+    <string name="account_saved">Guardados</string>
+    <string name="account_logout">Cerrar sesión</string>
+    <string name="account_logout_title">¿Cerrar sesión?</string>
+    <string name="account_logout_msg">Tendrás que iniciar sesión nuevamente para ver tu cuenta.</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar cambios</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="empty_results">No se encontraron resultados</string>
 </resources>

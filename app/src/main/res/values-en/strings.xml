@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">Trekko</string>
+
+    <!-- Language selector -->
+    <string name="lang_title">Language</string>
+    <string name="lang_subtitle">Switch the app language instantly</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_en">English</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_directory">Directory</string>
+    <string name="nav_itineraries">Itineraries</string>
+    <string name="nav_account">Account</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">Aguascalientes &amp; its Magic Towns</string>
+    <string name="login_email">Email address</string>
+    <string name="login_password">Password</string>
+    <string name="login_submit">Sign in</string>
+    <string name="login_register">Create account</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Hi, %1$s</string>
+    <string name="home_subtitle">Aguascalientes &amp; its Magic Towns</string>
+    <string name="home_search_hint">Search destinations, towns or routes...</string>
+    <string name="home_quick_directory">Directory</string>
+    <string name="home_quick_directory_sub">Explore POIs</string>
+    <string name="home_quick_itineraries">Itineraries</string>
+    <string name="home_quick_itineraries_sub">Plan trip</string>
+    <string name="home_municipalities">Towns &amp; municipalities</string>
+    <string name="home_all">All</string>
+    <string name="home_all_categories">All categories</string>
+    <string name="home_featured">Featured</string>
+    <string name="home_featured_sub">Must-see spots in Aguascalientes</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_routes">Recommended routes</string>
+    <string name="home_routes_sub">Sorted by rating</string>
+    <string name="home_lodging">Lodging</string>
+    <string name="home_clear_filters">Clear filters</string>
+
+    <!-- Directory, Detail & Map -->
+    <string name="dir_title">Directory</string>
+    <string name="dir_search_hint">Search place or address...</string>
+    <string name="dir_open_map">Map</string>
+    <string name="poi_detail_title">Place details</string>
+    <string name="poi_open_maps">Open in Maps</string>
+    <string name="poi_call">Call</string>
+    <string name="poi_share">Share</string>
+    <string name="map_title">Destinations map</string>
+
+    <!-- Itineraries -->
+    <string name="itin_title">Itineraries</string>
+    <string name="itin_generate">Generate itinerary</string>
+    <string name="itin_offline_ready">Available offline</string>
+
+    <!-- Account -->
+    <string name="account_title">Account</string>
+    <string name="account_edit">Edit name</string>
+    <string name="account_saved">Saved</string>
+    <string name="account_logout">Sign out</string>
+    <string name="account_logout_title">Sign out?</string>
+    <string name="account_logout_msg">You will need to sign in again to access your account.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save changes</string>
+    <string name="action_retry">Retry</string>
+    <string name="empty_results">No results found</string>
+</resources>
