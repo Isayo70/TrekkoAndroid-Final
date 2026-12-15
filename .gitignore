@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Seed y credenciales locales
+scripts/seed/node_modules/
+scripts/seed/package-lock.json
+*firebase-adminsdk*.json
+serviceAccountKey.json
+*service-account*.json

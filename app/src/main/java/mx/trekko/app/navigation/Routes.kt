@@ -19,6 +19,9 @@ data object CatalogRoute : NavKey
 data class PoiDetailRoute(val poiId: String) : NavKey
 
 @Serializable
+data class RouteDetailRoute(val routeId: String) : NavKey
+
+@Serializable
 data object MapRoute : NavKey
 
 @Serializable

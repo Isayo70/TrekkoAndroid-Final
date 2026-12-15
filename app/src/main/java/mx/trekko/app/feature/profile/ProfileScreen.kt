@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,13 +20,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,6 +43,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,12 +57,8 @@ import mx.trekko.app.data.fake.DemoData
 import mx.trekko.app.feature.home.HomeRoutesCatalog
 import mx.trekko.app.navigation.SessionState
 import mx.trekko.app.ui.components.TrekkoBadge
-import mx.trekko.app.ui.components.TrekkoEmptyView
 import mx.trekko.app.ui.components.TrekkoPoiCard
-import mx.trekko.app.ui.components.TrekkoPrimaryButton
 import mx.trekko.app.ui.components.TrekkoRouteCard
-import mx.trekko.app.ui.components.TrekkoSecondaryButton
-import mx.trekko.app.ui.components.TrekkoSectionHeader
 import mx.trekko.app.ui.components.TrekkoUiStateHost
 import mx.trekko.app.ui.i18n.AppLanguage
 import mx.trekko.app.ui.i18n.LanguageSelectorCard
@@ -149,10 +155,10 @@ fun ProfileScreenContent(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    horizontal = TrekkoDimens.ScreenHorizontalPadding,
+                    horizontal = 20.dp,
                     vertical = 20.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(TrekkoDimens.SectionSpacing)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item(key = "title") {
                     Text(
@@ -162,56 +168,63 @@ fun ProfileScreenContent(
                     )
                 }
 
-                item(key = "profile_card") {
-                    AccountSummaryCard(
-                        content = content,
-                        onEditProfile = onEditProfile
-                    )
+                item(key = "profile_header") {
+                    AccountProfileHeader(content = content)
                 }
 
-                item(key = "language_selector") {
-                    LanguageSelectorCard()
+                item(key = "profile_actions") {
+                    AccountActionsRow(
+                        isLoggingOut = isLoggingOut,
+                        onEditProfile = onEditProfile,
+                        onLogoutClick = { showLogoutDialog = true }
+                    )
                 }
 
                 item(key = "stats") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(TrekkoDimens.ItemSpacing)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        AccountStatCard(
-                            value = content.savedCount.toString(),
-                            label = t(R.string.account_saved),
-                            modifier = Modifier.weight(1f)
+                        StatPill(
+                            text = if (isEn) {
+                                "${content.savedCount} Saved"
+                            } else {
+                                "${content.savedCount} Guardados"
+                            },
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         )
-                        AccountStatCard(
-                            value = content.savedItinerariesCount.toString(),
-                            label = t(R.string.itin_title),
-                            modifier = Modifier.weight(1f)
+                        StatPill(
+                            text = if (isEn) {
+                                "${content.savedItinerariesCount} Itineraries"
+                            } else {
+                                "${content.savedItinerariesCount} Itinerarios"
+                            },
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
 
                 item(key = "saved_header") {
-                    TrekkoSectionHeader(
-                        title = t(R.string.account_saved),
-                        subtitle = if (isEn) {
-                            "Favorite places and routes (${content.savedCount})"
-                        } else {
-                            "Lugares y rutas favoritas (${content.savedCount})"
-                        }
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = t(R.string.account_saved),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            text = if (isEn) "Places and routes" else "Lugares y rutas",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 if (content.savedItems.isEmpty()) {
                     item(key = "saved_empty") {
-                        TrekkoEmptyView(
-                            title = if (isEn) "No saved items yet" else "Aún no tienes guardados",
-                            description = if (isEn) {
-                                "Tap the heart on places or routes to access them quickly from your account."
-                            } else {
-                                "Marca lugares o rutas con el corazón para consultarlos rápido desde tu cuenta."
-                            }
-                        )
+                        SavedEmptyState()
                     }
                 } else {
                     items(content.savedItems, key = { it.id }) { item ->
@@ -241,28 +254,20 @@ fun ProfileScreenContent(
                     }
                 }
 
-                item(key = "logout_section") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        TrekkoPrimaryButton(
-                            text = if (isLoggingOut) {
-                                if (isEn) "Signing out..." else "Cerrando sesión..."
-                            } else {
-                                t(R.string.account_logout)
-                            },
-                            onClick = { showLogoutDialog = true },
-                            loading = isLoggingOut
-                        )
-                        Text(
-                            text = if (isEn) {
-                                "Your email and account mode are read-only."
-                            } else {
-                                "Tu correo y modo de cuenta son de solo lectura."
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                item(key = "language_selector") {
+                    LanguageSelectorCard()
+                }
+
+                item(key = "read_only_note") {
+                    Text(
+                        text = if (isEn) {
+                            "Your email and account mode are read-only."
+                        } else {
+                            "Tu correo y modo de cuenta son de solo lectura."
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -297,104 +302,198 @@ fun ProfileScreenContent(
 }
 
 @Composable
-private fun AccountSummaryCard(
-    content: AccountContent,
-    onEditProfile: () -> Unit
-) {
+private fun AccountProfileHeader(content: AccountContent) {
     val isEn = LocalAppLanguage.current.language == AppLanguage.EN
-    val initials = content.nombre
-        .trim()
-        .split(" ")
-        .filter { it.isNotBlank() }
-        .take(2)
-        .joinToString("") { it.first().uppercaseChar().toString() }
-        .ifBlank { "T" }
+    val displayName = content.nombre.trim().ifBlank {
+        content.correo.trim().ifBlank { if (isEn) "User" else "Usuario" }
+    }
+    val modeLabel = translateModeLabel(content.modoLabel, isEn)
 
-    Card(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(TrekkoDimens.CardCornerRadius),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.size(56.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.size(56.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = initials,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = content.nombre,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = content.correo,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    TrekkoBadge(
-                        text = if (isEn) "Mode: ${content.modoLabel}" else "Modo: ${content.modoLabel}",
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = if (isEn) "Profile avatar" else "Avatar de perfil",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp)
+                )
             }
-
-            TrekkoSecondaryButton(
-                text = t(R.string.account_edit),
-                onClick = onEditProfile
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = displayName,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = content.correo,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            TrekkoBadge(
+                text = if (isEn) "Mode: $modeLabel" else "Modo: $modeLabel",
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
     }
 }
 
 @Composable
-private fun AccountStatCard(
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier
+private fun AccountActionsRow(
+    isLoggingOut: Boolean,
+    onEditProfile: () -> Unit,
+    onLogoutClick: () -> Unit
 ) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(TrekkoDimens.CardCornerRadius),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        OutlinedButton(
+            onClick = onEditProfile,
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier
+                .weight(1f)
+                .defaultMinSize(minHeight = 44.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = t(R.string.account_edit),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        OutlinedButton(
+            onClick = onLogoutClick,
+            enabled = !isLoggingOut,
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier
+                .weight(1f)
+                .defaultMinSize(minHeight = 44.dp)
+        ) {
+            if (isLoggingOut) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text = if (isLoggingOut) {
+                    if (isEn) "Signing out..." else "Cerrando sesión..."
+                } else {
+                    t(R.string.account_logout)
+                },
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatPill(
+    text: String,
+    containerColor: Color,
+    contentColor: Color
+) {
+    Surface(
+        shape = CircleShape,
+        color = containerColor
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = contentColor,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            maxLines = 1
         )
+    }
+}
+
+@Composable
+private fun SavedEmptyState() {
+    val isEn = LocalAppLanguage.current.language == AppLanguage.EN
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TrekkoDimens.CardCornerRadius),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(horizontal = 20.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+            Icon(
+                imageVector = Icons.Default.FavoriteBorder,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(40.dp)
             )
             Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                text = if (isEn) {
+                    "You don't have any saved items yet"
+                } else {
+                    "Aún no tienes guardados"
+                },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = if (isEn) {
+                    "Tap the heart on places or routes to find them here."
+                } else {
+                    "Marca lugares o rutas con el corazón para consultarlos aquí."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
         }
+    }
+}
+
+private fun translateModeLabel(label: String, isEn: Boolean): String {
+    if (!isEn) return label
+    return when (label.trim().lowercase()) {
+        "explorador" -> "Explorer"
+        "creador" -> "Creator"
+        "anfitrión", "anfitrion" -> "Host"
+        else -> label
     }
 }
 
@@ -488,6 +587,69 @@ private fun ProfileScreenLightPreview() {
                             )
                         ),
                         savedItinerariesCount = 2
+                    )
+                ),
+                isLoggingOut = false,
+                onRetry = {},
+                onEditProfile = {},
+                onRemoveSavedItem = {},
+                onPoiClick = {},
+                onRouteClick = {},
+                onConfirmLogout = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Cuenta - Oscuro")
+@Composable
+private fun ProfileScreenDarkPreview() {
+    val samplePoi = DemoData.pois.first { it.id == "poi-presa-calles" }
+
+    ProvideTrekkoLanguage {
+        TrekkoTheme(darkTheme = true) {
+            ProfileScreenContent(
+                uiState = UiState.Success(
+                    AccountContent(
+                        uid = "uid_demo_001",
+                        nombre = "Harold Isai",
+                        correo = "demo@trekko.mx",
+                        modo = "anfitrion",
+                        savedItems = listOf(
+                            SavedItemUi.PoiItem(
+                                id = samplePoi.id,
+                                poi = samplePoi,
+                                categoryLabel = "Aventura",
+                                municipalityLabel = "San José de Gracia"
+                            )
+                        ),
+                        savedItinerariesCount = 1
+                    )
+                ),
+                isLoggingOut = false,
+                onRetry = {},
+                onEditProfile = {},
+                onRemoveSavedItem = {},
+                onPoiClick = {},
+                onRouteClick = {},
+                onConfirmLogout = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Cuenta - Vacío")
+@Composable
+private fun ProfileScreenEmptyPreview() {
+    ProvideTrekkoLanguage {
+        TrekkoTheme(darkTheme = false) {
+            ProfileScreenContent(
+                uiState = UiState.Success(
+                    AccountContent(
+                        uid = "uid_demo_002",
+                        nombre = "",
+                        correo = "sin.nombre@trekko.mx",
+                        modo = "explorador"
                     )
                 ),
                 isLoggingOut = false,

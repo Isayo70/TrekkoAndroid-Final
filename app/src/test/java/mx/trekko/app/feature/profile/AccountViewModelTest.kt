@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -15,13 +16,16 @@ import mx.trekko.app.data.fake.DemoData
 import mx.trekko.app.data.fake.FakeCatalogRepository
 import mx.trekko.app.data.fake.FakeUserRepository
 import mx.trekko.app.data.model.Itinerary
+import mx.trekko.app.data.model.UserProfile
 import mx.trekko.app.data.repository.AuthRepository
 import mx.trekko.app.data.repository.ItineraryRepository
 import mx.trekko.app.data.repository.ItineraryRequest
+import mx.trekko.app.data.repository.UserRepository
 import mx.trekko.app.feature.home.HomeRoutesCatalog
 import mx.trekko.app.navigation.SessionState
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -102,6 +106,83 @@ class AccountViewModelTest {
 
         viewModel.logout()
         assertTrue(fakeAuth.signedOut)
+    }
+
+    @Test
+    fun saveEditedName_persisteNombreYSeReflejaEnNuevoViewModel() = runTest {
+        val fakeUser = FakeUserRepository()
+        val session = SessionState.LoggedIn(
+            userId = "uid_demo_001",
+            nombre = "Usuario Demo",
+            correo = "demo@trekko.mx"
+        )
+        val viewModel = AccountViewModel(
+            authRepository = StubAuthRepository(),
+            userRepository = fakeUser,
+            catalogRepository = FakeCatalogRepository(),
+            itineraryRepository = StubItineraryRepository()
+        )
+
+        viewModel.observeAccount(session)
+        viewModel.prepareEditForm(session)
+        viewModel.onNameInputChange("  Harold Almonaci  ")
+        viewModel.saveEditedName()
+
+        assertTrue(viewModel.editState.value.savedSuccessfully)
+        assertNull(viewModel.editState.value.nombreError)
+        assertEquals("Harold Almonaci", viewModel.editState.value.nombreInput)
+        assertEquals(
+            "Harold Almonaci",
+            fakeUser.observeProfile(session.userId).first()?.nombre
+        )
+
+        val secondViewModel = AccountViewModel(
+            authRepository = StubAuthRepository(),
+            userRepository = fakeUser,
+            catalogRepository = FakeCatalogRepository(),
+            itineraryRepository = StubItineraryRepository()
+        )
+        secondViewModel.observeAccount(session)
+        val content = (secondViewModel.uiState.value as UiState.Success).data
+        assertEquals("Harold Almonaci", content.nombre)
+    }
+
+    @Test
+    fun saveEditedName_cuandoFallaPersistenciaMuestraErrorYNoMarcaExito() = runTest {
+        val failingUser = object : UserRepository {
+            override fun observeProfile(uid: String): Flow<UserProfile?> = flowOf(null)
+            override suspend fun ensureProfile(
+                uid: String,
+                nombre: String,
+                correo: String
+            ): Result<Unit> = Result.success(Unit)
+
+            override suspend fun updateName(uid: String, nombre: String): Result<Unit> =
+                Result.failure(IllegalStateException("Sin conexión"))
+        }
+        val session = SessionState.LoggedIn(
+            userId = "uid_demo_001",
+            nombre = "Usuario Demo",
+            correo = "demo@trekko.mx"
+        )
+        val viewModel = AccountViewModel(
+            authRepository = StubAuthRepository(),
+            userRepository = failingUser,
+            catalogRepository = FakeCatalogRepository(),
+            itineraryRepository = StubItineraryRepository()
+        )
+
+        viewModel.observeAccount(session)
+        viewModel.prepareEditForm(session)
+        viewModel.onNameInputChange("Harold Almonaci")
+        viewModel.saveEditedName()
+
+        val editState = viewModel.editState.value
+        assertFalse(editState.isSaving)
+        assertFalse(editState.savedSuccessfully)
+        assertEquals("Sin conexión", editState.nombreError)
+        val content = (viewModel.uiState.value as UiState.Success).data
+        assertEquals("Usuario Demo", content.nombre)
     }
 
     private class StubAuthRepository : AuthRepository {

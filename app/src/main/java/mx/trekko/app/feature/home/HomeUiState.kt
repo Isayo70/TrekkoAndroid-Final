@@ -16,7 +16,8 @@ data class HomeContent(
     val routes: List<Route> = emptyList(),
     val savedIds: Set<String> = emptySet(),
     val categoryNames: Map<String, String> = emptyMap(),
-    val municipalityNames: Map<String, String> = emptyMap()
+    val municipalityNames: Map<String, String> = emptyMap(),
+    val userName: String = ""
 ) {
     val hasActiveFilters: Boolean
         get() = selectedMunicipalityId != null ||
