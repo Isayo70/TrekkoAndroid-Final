@@ -1,5 +1,9 @@
 package mx.trekko.app.feature.itineraries
 
+import android.util.Log
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.database.database
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -169,7 +173,10 @@ fun ItineraryDetailScreen(
                     savedMessage = state.savedMessage,
                     isEn = isEn,
                     contentPadding = innerPadding,
-                    onSaveOffline = { viewModel.saveOffline(itinerary) },
+                    onSaveOffline = {
+                        viewModel.saveOffline(itinerary)
+                        saveItineraryToRealtime(itinerary)
+                    },
                     onViewMap = onViewMap,
                     onStopClick = onStopClick
                 )
@@ -748,4 +755,50 @@ private fun StopItemCard(
             )
         }
     }
+}
+
+private fun saveItineraryToRealtime(itinerary: Itinerary) {
+    val uid = Firebase.auth.currentUser?.uid ?: "invitado"
+    val database = Firebase.database("https://proyectoalm-default-rtdb.firebaseio.com")
+    val itineraryKey = itinerary.id.ifBlank {
+        database.reference.child("itinerarios").child(uid).push().key ?: "itinerario"
+    }
+
+    val paradasMap = itinerary.paradas.map { stop ->
+        mapOf(
+            "dia" to stop.dia,
+            "orden" to stop.orden,
+            "poiId" to stop.poiId,
+            "poiNombre" to stop.poiNombre,
+            "poiDescripcion" to stop.poiDescripcion,
+            "horaInicio" to stop.horaInicio,
+            "duracionMin" to stop.duracionMin,
+            "costo" to stop.costo
+        )
+    }
+
+    val data = mapOf(
+        "id" to itineraryKey,
+        "titulo" to itinerary.titulo,
+        "descripcion" to itinerary.descripcion,
+        "municipioId" to itinerary.municipioId,
+        "dias" to itinerary.dias,
+        "duracionTotalMin" to itinerary.duracionTotalMin,
+        "costoTotal" to itinerary.costoTotal,
+        "origen" to itinerary.origen,
+        "paradas" to paradasMap,
+        "fechaGuardado" to System.currentTimeMillis()
+    )
+
+    database.reference
+        .child("itinerarios")
+        .child(uid)
+        .child(itineraryKey)
+        .setValue(data)
+        .addOnSuccessListener {
+            Log.d("TrekkoRTDB", "Itinerario guardado en Realtime Database: $itineraryKey")
+        }
+        .addOnFailureListener { e ->
+            Log.e("TrekkoRTDB", "Error al guardar en Realtime Database", e)
+        }
 }
