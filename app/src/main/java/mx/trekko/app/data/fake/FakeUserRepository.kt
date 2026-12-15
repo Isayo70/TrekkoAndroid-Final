@@ -38,4 +38,13 @@ class FakeUserRepository @Inject constructor() : UserRepository {
         }
         return Result.success(Unit)
     }
+
+    override suspend fun updateName(uid: String, nombre: String): Result<Unit> {
+        val cleanName = nombre.trim()
+        profiles.update { current ->
+            val existing = current[uid] ?: return@update current
+            current + (uid to existing.copy(nombre = cleanName))
+        }
+        return Result.success(Unit)
+    }
 }

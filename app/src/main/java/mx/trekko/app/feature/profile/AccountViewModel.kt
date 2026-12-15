@@ -82,8 +82,9 @@ class AccountViewModel @Inject constructor(
                     userRepository.observeProfile(session.userId),
                     catalogRepository.observePois(CatalogFilters()),
                     itineraryRepository.observeSaved(),
-                    localOverrides
-                ) { profile, pois, itineraries, overrides ->
+                    localOverrides,
+                    catalogRepository.observeRoutes().catch { emit(emptyList()) }
+                ) { profile, pois, itineraries, overrides, remoteRoutes ->
                     val effectiveName = overrides.editedName
                         ?: profile?.nombre?.takeIf { it.isNotBlank() }
                         ?: session.nombre
@@ -96,10 +97,16 @@ class AccountViewModel @Inject constructor(
                         .distinct()
                         .filterNot { it in overrides.removedSavedIds }
 
+                    val effectiveRoutes = if (remoteRoutes.isNotEmpty()) {
+                        remoteRoutes.filter { it.publicado }
+                    } else {
+                        HomeRoutesCatalog.defaultRoutes.filter { it.publicado }
+                    }
+
                     val resolvedItems = resolveSavedItems(
                         savedIds = rawSavedIds,
                         pois = pois.filter { it.publicado },
-                        routes = HomeRoutesCatalog.defaultRoutes.filter { it.publicado },
+                        routes = effectiveRoutes,
                         categoryNames = categoryNames,
                         municipalityNames = municipalityNames
                     )
@@ -160,13 +167,55 @@ class AccountViewModel @Inject constructor(
         }
 
         val cleanName = current.nombreInput.trim()
-        _editState.update { it.copy(isSaving = true, nombreError = null) }
-        localOverrides.update { it.copy(editedName = cleanName) }
+        val uid = currentSession?.userId
+            ?: (_uiState.value as? UiState.Success)?.data?.uid
+        if (uid.isNullOrBlank()) {
+            _editState.update {
+                it.copy(
+                    isSaving = false,
+                    savedSuccessfully = false,
+                    nombreError = "No se pudo identificar tu cuenta. Vuelve a iniciar sesión."
+                )
+            }
+            return
+        }
+
         _editState.update {
             it.copy(
-                nombreInput = cleanName,
-                isSaving = false,
-                savedSuccessfully = true
+                isSaving = true,
+                nombreError = null,
+                savedSuccessfully = false
+            )
+        }
+
+        viewModelScope.launch {
+            val result = try {
+                userRepository.updateName(uid, cleanName)
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+            result.fold(
+                onSuccess = {
+                    localOverrides.update { it.copy(editedName = cleanName) }
+                    _editState.update {
+                        it.copy(
+                            nombreInput = cleanName,
+                            isSaving = false,
+                            nombreError = null,
+                            savedSuccessfully = true
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _editState.update {
+                        it.copy(
+                            isSaving = false,
+                            savedSuccessfully = false,
+                            nombreError = error.message?.takeIf { message -> message.isNotBlank() }
+                                ?: "No se pudo guardar tu nombre. Intenta de nuevo."
+                        )
+                    }
+                }
             )
         }
     }

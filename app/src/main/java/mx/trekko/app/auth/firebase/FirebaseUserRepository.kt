@@ -43,7 +43,31 @@ class FirebaseUserRepository @Inject constructor(
                     fechaCreacion = System.currentTimeMillis()
                 )
             ).await()
+        } else {
+            val existingName = snapshot.getString("nombre").orEmpty()
+            if (existingName.isBlank() && nombre.isNotBlank()) {
+                reference.update(
+                    mapOf(
+                        "nombre" to nombre,
+                        "fechaActualizacion" to System.currentTimeMillis()
+                    )
+                ).await()
+            }
         }
+        Result.success(Unit)
+    } catch (t: Throwable) {
+        Result.failure(t.toAppError())
+    }
+
+    override suspend fun updateName(uid: String, nombre: String): Result<Unit> = try {
+        firestore.collection("users").document(uid)
+            .update(
+                mapOf(
+                    "nombre" to nombre.trim(),
+                    "fechaActualizacion" to System.currentTimeMillis()
+                )
+            )
+            .await()
         Result.success(Unit)
     } catch (t: Throwable) {
         Result.failure(t.toAppError())

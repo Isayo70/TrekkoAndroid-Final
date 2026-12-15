@@ -42,18 +42,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun useDemoAccount() {
-        _state.update {
-            it.copy(
-                email = DemoCredentials.EMAIL,
-                password = DemoCredentials.PASSWORD,
-                emailError = null,
-                passwordError = null,
-                generalError = null
-            )
-        }
-    }
-
     fun submit() {
         val current = _state.value
         if (current.isLoading) return

@@ -19,6 +19,27 @@
     <string name="login_password">Password</string>
     <string name="login_submit">Sign in</string>
     <string name="login_register">Create account</string>
+    <string name="login_title">Sign in</string>
+    <string name="login_welcome_subtitle">Sign in to see your saved places and pick up your itineraries.</string>
+    <string name="login_email_placeholder">name@email.com</string>
+    <string name="login_password_placeholder">Your password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_no_account">Don\'t have an account yet?</string>
+    <string name="login_create_account_link">Create an account</string>
+
+    <!-- Registration -->
+    <string name="register_title">Create your account</string>
+    <string name="register_subtitle">Save places and plan your next routes around Aguascalientes.</string>
+    <string name="register_name">Name</string>
+    <string name="register_name_placeholder">Your name</string>
+    <string name="register_password_placeholder">Create a password</string>
+    <string name="register_password_hint">Minimum 6 characters</string>
+    <string name="register_confirm_password">Confirm password</string>
+    <string name="register_confirm_password_placeholder">Repeat your password</string>
+    <string name="register_submit">Create account</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="register_login_link">Sign in</string>
 
     <!-- Home -->
     <string name="home_greeting">Hi, %1$s</string>
@@ -29,10 +50,11 @@
     <string name="home_quick_itineraries">Itineraries</string>
     <string name="home_quick_itineraries_sub">Plan trip</string>
     <string name="home_municipalities">Towns &amp; municipalities</string>
+    <string name="home_categories_label">Category</string>
     <string name="home_all">All</string>
     <string name="home_all_categories">All categories</string>
-    <string name="home_featured">Featured</string>
-    <string name="home_featured_sub">Must-see spots in Aguascalientes</string>
+    <string name="home_featured">Featured places</string>
+    <string name="home_featured_sub">Must-see places in Aguascalientes</string>
     <string name="home_see_all">See all</string>
     <string name="home_routes">Recommended routes</string>
     <string name="home_routes_sub">Sorted by rating</string>

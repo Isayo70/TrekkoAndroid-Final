@@ -2,6 +2,9 @@ package mx.trekko.app.feature.home
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -9,6 +12,8 @@ import kotlinx.coroutines.test.setMain
 import mx.trekko.app.common.UiState
 import mx.trekko.app.data.fake.FakeCatalogRepository
 import mx.trekko.app.data.fake.FakeUserRepository
+import mx.trekko.app.data.model.Route
+import mx.trekko.app.data.repository.CatalogRepository
 import mx.trekko.app.ui.components.formatPoiCost
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -96,5 +101,57 @@ class HomeViewModelTest {
         assertEquals("Gratis", formatPoiCost(0.0, "Gratis"))
         assertEquals("Gratis", formatPoiCost(0.0, "promedio"))
         assertTrue(formatPoiCost(1500.0, "/ noche").endsWith("/ noche"))
+    }
+
+    @Test
+    fun loadHome_usaRutasDesdeCatalogRepository() = runTest {
+        val remoteRoute = Route(
+            id = "route-remota-test",
+            titulo = "Ruta desde Firestore",
+            descripcion = "Ruta publicada en la colección remota.",
+            categoriaId = "naturaleza",
+            municipioId = "sjg",
+            calificacion = 4.9,
+            publicado = true
+        )
+        val viewModel = HomeViewModel(
+            catalogRepository = RoutesCatalogRepository(flowOf(listOf(remoteRoute))),
+            userRepository = FakeUserRepository()
+        )
+
+        val content = (viewModel.uiState.value as UiState.Success).data
+        assertEquals(listOf("route-remota-test"), content.routes.map { it.id })
+        assertEquals("Ruta desde Firestore", content.routes.first().titulo)
+    }
+
+    @Test
+    fun loadHome_caeAlFallbackSiFallanLasRutasRemotas() = runTest {
+        val viewModel = HomeViewModel(
+            catalogRepository = RoutesCatalogRepository(
+                flow { throw IllegalStateException("Fallo remoto de rutas") }
+            ),
+            userRepository = FakeUserRepository()
+        )
+
+        val content = (viewModel.uiState.value as UiState.Success).data
+        assertTrue(content.routes.any { it.id == "route-sjg-2-dias" })
+    }
+
+    @Test
+    fun loadHome_caeAlFallbackSiLasRutasRemotasEstanVacias() = runTest {
+        val viewModel = HomeViewModel(
+            catalogRepository = RoutesCatalogRepository(flowOf(emptyList())),
+            userRepository = FakeUserRepository()
+        )
+
+        val content = (viewModel.uiState.value as UiState.Success).data
+        assertEquals(4, content.routes.size)
+        assertTrue(content.routes.any { it.id == "route-sjg-2-dias" })
+    }
+
+    private class RoutesCatalogRepository(
+        private val routesFlow: Flow<List<Route>>
+    ) : CatalogRepository by FakeCatalogRepository() {
+        override fun observeRoutes(): Flow<List<Route>> = routesFlow
     }
 }

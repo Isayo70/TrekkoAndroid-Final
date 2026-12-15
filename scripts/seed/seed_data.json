@@ -29,7 +29,17 @@
     { "id": "poi-cabanas-sierra", "nombre": "Cabañas Sierra Escondida", "categoriaId": "hospedaje", "municipioId": "sjg", "descripcion": "Cabañas equipadas entre los bosques de la sierra, con vista al valle y acceso a senderos.", "direccion": "Camino a la Sierra, San José de Gracia", "latitud": 22.1550, "longitud": -102.4100, "horario": "Recepción 8:00–20:00", "costo": 1500.0, "unidadCosto": "/ noche", "duracionEstimadaMin": 0, "telefono": "4491234590", "whatsapp": "524491234590", "fotos": [], "calificacion": 4.6, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
     { "id": "poi-hacienda-pabellon", "nombre": "Hacienda de Pabellón", "categoriaId": "cultura", "municipioId": "pab", "descripcion": "Casona histórica y recorrido por la ruta de la Independencia.", "direccion": "Pabellón de Hidalgo", "latitud": 22.1833, "longitud": -102.3333, "horario": "Mar a dom 9:00–17:00", "costo": 60.0, "unidadCosto": "promedio", "duracionEstimadaMin": 90, "telefono": "4491234579", "whatsapp": "524491234579", "fotos": [], "calificacion": 4.6, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": true },
     { "id": "poi-ruta-pan", "nombre": "Ruta del Pan", "categoriaId": "gastronomia", "municipioId": "pab", "descripcion": "Pan tradicional, hornos de leña y degustación local.", "direccion": "Centro de Pabellón de Hidalgo", "latitud": 22.1840, "longitud": -102.3340, "horario": "Lun a sáb 7:00–19:00", "costo": 120.0, "unidadCosto": "promedio", "duracionEstimadaMin": 75, "telefono": "4491234580", "whatsapp": "524491234580", "fotos": [], "calificacion": 4.5, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
-    { "id": "poi-mirador-valle", "nombre": "Mirador del Valle", "categoriaId": "aventura", "municipioId": "pab", "descripcion": "Mirador natural con vista al valle y la sierra.", "direccion": "Camino al mirador, Pabellón de Hidalgo", "latitud": 22.1900, "longitud": -102.3400, "horario": "Lun a dom 7:00–18:00", "costo": 0.0, "unidadCosto": "Gratis", "duracionEstimadaMin": 60, "telefono": "4491234581", "whatsapp": "524491234581", "fotos": [], "calificacion": 4.5, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false }
+    { "id": "poi-mirador-valle", "nombre": "Mirador del Valle", "categoriaId": "aventura", "municipioId": "pab", "descripcion": "Mirador natural con vista al valle y la sierra.", "direccion": "Camino al mirador, Pabellón de Hidalgo", "latitud": 22.1900, "longitud": -102.3400, "horario": "Lun a dom 7:00–18:00", "costo": 0.0, "unidadCosto": "Gratis", "duracionEstimadaMin": 60, "telefono": "4491234581", "whatsapp": "524491234581", "fotos": [], "calificacion": 4.5, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
+    { "id": "poi-catedral-ags", "nombre": "Catedral Basílica de Aguascalientes", "categoriaId": "cultura", "municipioId": "ags", "descripcion": "Templo barroco del centro histórico con fachada de cantera y museo anexo.", "direccion": "Plaza de la Patria, Aguascalientes", "latitud": 21.8806, "longitud": -102.2967, "horario": "Lun a dom 8:00-19:00", "costo": 0, "unidadCosto": "Gratis", "duracionEstimadaMin": 45, "telefono": "4491234582", "whatsapp": "524491234582", "fotos": [], "calificacion": 4.8, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": true },
+    { "id": "poi-jardin-san-marcos", "nombre": "Jardín de San Marcos", "categoriaId": "cultura", "municipioId": "ags", "descripcion": "Jardín tradicional con kiosco, arcos y vida cultural en el corazón de la ciudad.", "direccion": "Av. San Marcos, Aguascalientes", "latitud": 21.8789, "longitud": -102.3028, "horario": "Lun a dom 6:00-22:00", "costo": 0, "unidadCosto": "Gratis", "duracionEstimadaMin": 60, "telefono": "4491234583", "whatsapp": "524491234583", "fotos": [], "calificacion": 4.7, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": true },
+    { "id": "poi-bosque-cobos", "nombre": "Bosque de Cobos", "categoriaId": "naturaleza", "municipioId": "ags", "descripcion": "Área natural con senderos, ahuehuetes y espacio ideal para caminar en familia.", "direccion": "Carretera a Jesús María, Aguascalientes", "latitud": 21.936, "longitud": -102.329, "horario": "Lun a dom 7:00-18:00", "costo": 0, "unidadCosto": "Gratis", "duracionEstimadaMin": 120, "telefono": "4491234584", "whatsapp": "524491234584", "fotos": [], "calificacion": 4.6, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
+    { "id": "poi-hotel-francia", "nombre": "Hotel Francia Aguascalientes", "categoriaId": "hospedaje", "municipioId": "ags", "descripcion": "Hotel histórico de estilo francés ubicado frente al Jardín de San Marcos.", "direccion": "Av. Francisco I. Madero, Aguascalientes", "latitud": 21.8802, "longitud": -102.3015, "horario": "Recepción 24 horas", "costo": 1450, "unidadCosto": "/ noche", "duracionEstimadaMin": 0, "telefono": "4491234585", "whatsapp": "524491234585", "fotos": [], "calificacion": 4.6, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
+    { "id": "poi-sierra-laurel", "nombre": "Sierra del Laurel", "categoriaId": "naturaleza", "municipioId": "cal", "descripcion": "Paraje boscoso de Calvillo ideal para caminatas, ciclismo y avistamiento de aves.", "direccion": "Carretera a la Sierra del Laurel, Calvillo", "latitud": 21.82, "longitud": -102.77, "horario": "Lun a dom 7:00-18:00", "costo": 0, "unidadCosto": "Gratis", "duracionEstimadaMin": 180, "telefono": "4491234586", "whatsapp": "524491234586", "fotos": [], "calificacion": 4.7, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": true },
+    { "id": "poi-posada-asientos", "nombre": "Posada Real de Asientos", "categoriaId": "hospedaje", "municipioId": "asientos", "descripcion": "Posada rústica en el centro histórico con habitaciones de inspiración minera.", "direccion": "Plaza principal, Real de Asientos", "latitud": 22.238, "longitud": -102.091, "horario": "Recepción 8:00-22:00", "costo": 1100, "unidadCosto": "/ noche", "duracionEstimadaMin": 0, "telefono": "4491234587", "whatsapp": "524491234587", "fotos": [], "calificacion": 4.5, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
+    { "id": "poi-museo-mineria", "nombre": "Museo de la Minería", "categoriaId": "cultura", "municipioId": "asientos", "descripcion": "Exposición de herramientas, minerales y fotografías de la tradición minera de Asientos.", "direccion": "Calle Mina, Real de Asientos", "latitud": 22.2395, "longitud": -102.0885, "horario": "Mar a dom 10:00-17:00", "costo": 60, "unidadCosto": "promedio", "duracionEstimadaMin": 60, "telefono": "4491234588", "whatsapp": "524491234588", "fotos": [], "calificacion": 4.5, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
+    { "id": "poi-parque-sjg", "nombre": "Parque Municipal de San José de Gracia", "categoriaId": "naturaleza", "municipioId": "sjg", "descripcion": "Parque arbolado junto al arroyo con áreas verdes para descansar y hacer picnic.", "direccion": "Centro de San José de Gracia", "latitud": 22.149, "longitud": -102.414, "horario": "Lun a dom 7:00-19:00", "costo": 0, "unidadCosto": "Gratis", "duracionEstimadaMin": 60, "telefono": "4491234589", "whatsapp": "524491234589", "fotos": [], "calificacion": 4.4, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
+    { "id": "poi-hotel-hacienda-pabellon", "nombre": "Hotel Hacienda de Pabellón", "categoriaId": "hospedaje", "municipioId": "pab", "descripcion": "Hospedaje de campo en una hacienda restaurada con jardines y vistas al valle.", "direccion": "Pabellón de Hidalgo", "latitud": 22.1838, "longitud": -102.3338, "horario": "Recepción 8:00-21:00", "costo": 1350, "unidadCosto": "/ noche", "duracionEstimadaMin": 0, "telefono": "4491234591", "whatsapp": "524491234591", "fotos": [], "calificacion": 4.6, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false },
+    { "id": "poi-bodega-guayaba", "nombre": "Bodega de Guayaba y Mezcal", "categoriaId": "gastronomia", "municipioId": "cal", "descripcion": "Degustación de licores de guayaba, conservas y productos típicos de Calvillo.", "direccion": "Centro de Calvillo", "latitud": 21.847, "longitud": -102.718, "horario": "Lun a dom 10:00-18:00", "costo": 150, "unidadCosto": "promedio", "duracionEstimadaMin": 60, "telefono": "4491234592", "whatsapp": "524491234592", "fotos": [], "calificacion": 4.5, "autorNombre": "Trekko", "autorHandle": "@trekko", "publicado": true, "destacado": false }
   ],
   "routes": [
     {
@@ -96,6 +106,97 @@
         { "poiId": "poi-parroquia-asientos", "dia": 1, "orden": 1, "horaInicio": "09:30", "duracionMin": 45, "costo": 0.0, "poiNombre": "Parroquia de Nuestra Señora", "poiDescripcion": "Templo histórico del centro de Real de Asientos.", "poiFoto": "", "latitud": 22.2386, "longitud": -102.0903, "nota": "Inicio en la plaza principal" },
         { "poiId": "poi-minas-parian", "dia": 1, "orden": 2, "horaInicio": "10:45", "duracionMin": 90, "costo": 80.0, "poiNombre": "Minas del Parián", "poiDescripcion": "Recorrido guiado por minas históricas y túneles.", "poiFoto": "", "latitud": 22.2450, "longitud": -102.0850, "nota": "Calzado cómodo recomendado" },
         { "poiId": "poi-quesos-tunel", "dia": 1, "orden": 3, "horaInicio": "13:00", "duracionMin": 40, "costo": 100.0, "poiNombre": "Quesos El Túnel", "poiDescripcion": "Quesos artesanales y productos de la región.", "poiFoto": "", "latitud": 22.2300, "longitud": -102.1000, "nota": "Parada gastronómica de regreso" }
+      ]
+    },
+    {
+      "id": "route-ags-historia-1-dia",
+      "titulo": "Aguascalientes histórico y cultural",
+      "descripcion": "Recorrido por la catedral, el Jardín de San Marcos, el Museo Descubre y el Mercado de San Marcos.",
+      "categoriaId": "cultura",
+      "municipioId": "ags",
+      "dias": 1,
+      "duracionMin": 270,
+      "duracionMaxMin": 330,
+      "costoTotal": 270.0,
+      "calificacion": 4.7,
+      "autorNombre": "Trekko",
+      "autorHandle": "@trekko",
+      "portadaUrl": "https://trekko.mx/media/routes/ags-historia.webp",
+      "tipo": "trekko_original",
+      "publicado": true,
+      "paradas": [
+        { "poiId": "poi-catedral-ags", "dia": 1, "orden": 1, "horaInicio": "09:00", "duracionMin": 45, "costo": 0, "poiNombre": "Catedral Basílica de Aguascalientes", "poiDescripcion": "Templo barroco del centro histórico con fachada de cantera y museo anexo.", "poiFoto": "", "latitud": 21.8806, "longitud": -102.2967, "nota": "Inicio en la Plaza de la Patria" },
+        { "poiId": "poi-jardin-san-marcos", "dia": 1, "orden": 2, "horaInicio": "10:00", "duracionMin": 60, "costo": 0, "poiNombre": "Jardín de San Marcos", "poiDescripcion": "Jardín tradicional con kiosco, arcos y vida cultural en el corazón de la ciudad.", "poiFoto": "", "latitud": 21.8789, "longitud": -102.3028, "nota": "Recorrido por el jardín y sus alrededores" },
+        { "poiId": "poi-museo-descubre", "dia": 1, "orden": 3, "horaInicio": "11:30", "duracionMin": 120, "costo": 120, "poiNombre": "Museo Descubre", "poiDescripcion": "Museo interactivo de ciencia y tecnología para toda la familia.", "poiFoto": "", "latitud": 21.91, "longitud": -102.31, "nota": "Visita interactiva en familia" },
+        { "poiId": "poi-mercado-san-marcos", "dia": 1, "orden": 4, "horaInicio": "14:00", "duracionMin": 90, "costo": 150, "poiNombre": "Mercado de San Marcos", "poiDescripcion": "Antojitos, birria y productos locales en el corazón de la feria.", "poiFoto": "", "latitud": 21.879, "longitud": -102.304, "nota": "Comida tradicional en el mercado" }
+      ]
+    },
+    {
+      "id": "route-pabellon-sabores-1-dia",
+      "titulo": "Pabellón de Hidalgo: historia y sabores",
+      "descripcion": "Un día entre la Hacienda de Pabellón, los hornos de la Ruta del Pan y el Mirador del Valle.",
+      "categoriaId": "gastronomia",
+      "municipioId": "pab",
+      "dias": 1,
+      "duracionMin": 240,
+      "duracionMaxMin": 300,
+      "costoTotal": 180.0,
+      "calificacion": 4.5,
+      "autorNombre": "Trekko",
+      "autorHandle": "@trekko",
+      "portadaUrl": "https://trekko.mx/media/routes/pabellon-sabores.webp",
+      "tipo": "trekko_original",
+      "publicado": true,
+      "paradas": [
+        { "poiId": "poi-hacienda-pabellon", "dia": 1, "orden": 1, "horaInicio": "09:30", "duracionMin": 90, "costo": 60, "poiNombre": "Hacienda de Pabellón", "poiDescripcion": "Casona histórica y recorrido por la ruta de la Independencia.", "poiFoto": "", "latitud": 22.1833, "longitud": -102.3333, "nota": "Recorrido histórico por la hacienda" },
+        { "poiId": "poi-ruta-pan", "dia": 1, "orden": 2, "horaInicio": "11:30", "duracionMin": 75, "costo": 120, "poiNombre": "Ruta del Pan", "poiDescripcion": "Pan tradicional, hornos de leña y degustación local.", "poiFoto": "", "latitud": 22.184, "longitud": -102.334, "nota": "Degustación de pan recién horneado" },
+        { "poiId": "poi-mirador-valle", "dia": 1, "orden": 3, "horaInicio": "13:30", "duracionMin": 60, "costo": 0, "poiNombre": "Mirador del Valle", "poiDescripcion": "Mirador natural con vista al valle y la sierra.", "poiFoto": "", "latitud": 22.19, "longitud": -102.34, "nota": "Vista panorámica del valle" }
+      ]
+    },
+    {
+      "id": "route-sjg-naturaleza-1-dia",
+      "titulo": "San José de Gracia natural",
+      "descripcion": "Parque municipal, la presa Plutarco Elías Calles, artesanías locales y el Cristo Roto.",
+      "categoriaId": "naturaleza",
+      "municipioId": "sjg",
+      "dias": 1,
+      "duracionMin": 330,
+      "duracionMaxMin": 390,
+      "costoTotal": 270.0,
+      "calificacion": 4.6,
+      "autorNombre": "Trekko",
+      "autorHandle": "@trekko",
+      "portadaUrl": "https://trekko.mx/media/routes/sjg-naturaleza.webp",
+      "tipo": "trekko_original",
+      "publicado": true,
+      "paradas": [
+        { "poiId": "poi-parque-sjg", "dia": 1, "orden": 1, "horaInicio": "09:00", "duracionMin": 60, "costo": 0, "poiNombre": "Parque Municipal de San José de Gracia", "poiDescripcion": "Parque arbolado junto al arroyo con áreas verdes para descansar y hacer picnic.", "poiFoto": "", "latitud": 22.149, "longitud": -102.414, "nota": "Paseo matutino por el parque" },
+        { "poiId": "poi-presa-calles", "dia": 1, "orden": 2, "horaInicio": "10:30", "duracionMin": 120, "costo": 40, "poiNombre": "Presa Plutarco Elías Calles", "poiDescripcion": "Paseo, pesca deportiva y miradores alrededor de la presa.", "poiFoto": "", "latitud": 22.14, "longitud": -102.43, "nota": "Recorrido junto a la presa" },
+        { "poiId": "poi-artesanias-sierra", "dia": 1, "orden": 3, "horaInicio": "13:00", "duracionMin": 60, "costo": 200, "poiNombre": "Artesanías de la Sierra", "poiDescripcion": "Textiles, madera y piezas hechas por artesanos locales.", "poiFoto": "", "latitud": 22.15, "longitud": -102.4167, "nota": "Compra de artesanías locales" },
+        { "poiId": "poi-cristo-roto", "dia": 1, "orden": 4, "horaInicio": "14:30", "duracionMin": 90, "costo": 30, "poiNombre": "Cristo Roto", "poiDescripcion": "Santuario con vista a la sierra y al lago.", "poiFoto": "", "latitud": 22.16, "longitud": -102.42, "nota": "Visita al santuario y mirador" }
+      ]
+    },
+    {
+      "id": "route-calvillo-sierra-2-dias",
+      "titulo": "Calvillo entre la sierra y la guayaba",
+      "descripcion": "Dos días de naturaleza, gastronomía y paisajes en Calvillo, de la Presa Malpaso a la Sierra del Laurel.",
+      "categoriaId": "naturaleza",
+      "municipioId": "cal",
+      "dias": 2,
+      "duracionMin": 480,
+      "duracionMaxMin": 600,
+      "costoTotal": 380.0,
+      "calificacion": 4.8,
+      "autorNombre": "Trekko",
+      "autorHandle": "@trekko",
+      "portadaUrl": "https://trekko.mx/media/routes/calvillo-sierra.webp",
+      "tipo": "trekko_original",
+      "publicado": true,
+      "paradas": [
+        { "poiId": "poi-presa-malpaso", "dia": 1, "orden": 1, "horaInicio": "09:30", "duracionMin": 120, "costo": 50, "poiNombre": "Presa Malpaso", "poiDescripcion": "Mirador, caminata y vistas a la presa. Llevar agua y protector solar.", "poiFoto": "", "latitud": 21.89, "longitud": -102.76, "nota": "Caminata y mirador en la presa" },
+        { "poiId": "poi-fonda-rosa", "dia": 1, "orden": 2, "horaInicio": "13:00", "duracionMin": 60, "costo": 180, "poiNombre": "Fonda Rosa", "poiDescripcion": "Cocina tradicional de Calvillo con guayaba y platillos de temporada.", "poiFoto": "", "latitud": 21.8469, "longitud": -102.7186, "nota": "Comida tradicional de Calvillo" },
+        { "poiId": "poi-sierra-laurel", "dia": 2, "orden": 1, "horaInicio": "09:00", "duracionMin": 180, "costo": 0, "poiNombre": "Sierra del Laurel", "poiDescripcion": "Paraje boscoso de Calvillo ideal para caminatas, ciclismo y avistamiento de aves.", "poiFoto": "", "latitud": 21.82, "longitud": -102.77, "nota": "Caminata por la sierra" },
+        { "poiId": "poi-bodega-guayaba", "dia": 2, "orden": 2, "horaInicio": "13:30", "duracionMin": 60, "costo": 150, "poiNombre": "Bodega de Guayaba y Mezcal", "poiDescripcion": "Degustación de licores de guayaba, conservas y productos típicos de Calvillo.", "poiFoto": "", "latitud": 21.847, "longitud": -102.718, "nota": "Degustación de productos de guayaba" }
       ]
     }
   ]

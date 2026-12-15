@@ -8,8 +8,10 @@ import mx.trekko.app.common.AppError
 import mx.trekko.app.data.model.Category
 import mx.trekko.app.data.model.Municipality
 import mx.trekko.app.data.model.Poi
+import mx.trekko.app.data.model.Route
 import mx.trekko.app.data.repository.CatalogFilters
 import mx.trekko.app.data.repository.CatalogRepository
+import mx.trekko.app.feature.home.HomeRoutesCatalog
 
 class FakeCatalogRepository @Inject constructor() : CatalogRepository {
 
@@ -22,6 +24,9 @@ class FakeCatalogRepository @Inject constructor() : CatalogRepository {
                     (filters.texto.isBlank() || poi.nombre.contains(filters.texto, ignoreCase = true))
             }
         }
+
+    override fun observeRoutes(): Flow<List<Route>> =
+        flowOf(HomeRoutesCatalog.defaultRoutes.filter { it.publicado })
 
     override suspend fun getPoi(id: String): Result<Poi> =
         DemoData.pois.firstOrNull { it.id == id }

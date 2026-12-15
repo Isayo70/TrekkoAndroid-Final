@@ -25,6 +25,11 @@ private data class HomeFilters(
     val categoryId: String? = null
 )
 
+private data class HomeUserSnapshot(
+    val savedIds: Set<String> = emptySet(),
+    val nombre: String? = null
+)
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val catalogRepository: CatalogRepository,
@@ -35,7 +40,7 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<UiState<HomeContent>> = _uiState.asStateFlow()
 
     private val filters = MutableStateFlow(HomeFilters())
-    private val remoteSavedIds = MutableStateFlow<Set<String>>(emptySet())
+    private val remoteUser = MutableStateFlow(HomeUserSnapshot())
     private val localSavedOverrides = MutableStateFlow(emptyMap<String, Boolean>())
 
     private var loadJob: Job? = null
@@ -54,7 +59,10 @@ class HomeViewModel @Inject constructor(
             userRepository.observeProfile(uid)
                 .catch { /* Mantiene el estado local si el perfil remoto no responde */ }
                 .collect { profile ->
-                    remoteSavedIds.value = profile?.savedIds?.toSet().orEmpty()
+                    remoteUser.value = HomeUserSnapshot(
+                        savedIds = profile?.savedIds?.toSet().orEmpty(),
+                        nombre = profile?.nombre?.trim()?.takeIf { it.isNotBlank() }
+                    )
                 }
         }
     }
@@ -77,9 +85,10 @@ class HomeViewModel @Inject constructor(
                 combine(
                     catalogRepository.observePois(CatalogFilters()),
                     filters,
-                    remoteSavedIds,
-                    localSavedOverrides
-                ) { allPois, currentFilters, remoteSaved, overrides ->
+                    remoteUser,
+                    localSavedOverrides,
+                    catalogRepository.observeRoutes().catch { emit(emptyList()) }
+                ) { allPois, currentFilters, remoteProfile, overrides, remoteRoutes ->
                     val publishedPois = allPois.filter { it.publicado }
                     val filteredPois = filterPois(
                         pois = publishedPois,
@@ -108,14 +117,20 @@ class HomeViewModel @Inject constructor(
                         .filter { it.categoriaId == "hospedaje" }
                         .sortedBy { it.nombre }
 
+                    val effectiveRoutes = if (remoteRoutes.isNotEmpty()) {
+                        remoteRoutes.filter { it.publicado }
+                    } else {
+                        HomeRoutesCatalog.defaultRoutes.filter { it.publicado }
+                    }
+
                     val routes = filterRoutes(
-                        routes = HomeRoutesCatalog.defaultRoutes.filter { it.publicado },
+                        routes = effectiveRoutes,
                         filters = currentFilters,
                         municipalityNames = municipalityNames
                     ).sortedByDescending { it.calificacion }
 
                     val effectiveSavedIds = buildSet {
-                        addAll(remoteSaved)
+                        addAll(remoteProfile.savedIds)
                         overrides.forEach { (id, saved) ->
                             if (saved) add(id) else remove(id)
                         }
@@ -132,7 +147,8 @@ class HomeViewModel @Inject constructor(
                         routes = routes,
                         savedIds = effectiveSavedIds,
                         categoryNames = categoryNames,
-                        municipalityNames = municipalityNames
+                        municipalityNames = municipalityNames,
+                        userName = remoteProfile.nombre.orEmpty()
                     )
                 }.catch { error ->
                     _uiState.value = UiState.Error(

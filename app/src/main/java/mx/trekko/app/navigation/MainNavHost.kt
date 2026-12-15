@@ -32,6 +32,7 @@ import mx.trekko.app.feature.home.HomeScreen
 import mx.trekko.app.feature.itineraries.GenerateItineraryScreen
 import mx.trekko.app.feature.itineraries.ItinerariesScreen
 import mx.trekko.app.feature.itineraries.ItineraryDetailScreen
+import mx.trekko.app.feature.itineraries.RouteDetailScreen
 import mx.trekko.app.feature.map.MapScreen
 import mx.trekko.app.feature.profile.ProfileEditScreen
 import mx.trekko.app.feature.profile.ProfileScreen
@@ -112,7 +113,7 @@ fun MainNavHost(session: SessionState.LoggedIn) {
                         onItineraries = { currentTab = TopLevelDestination.ITINERARIES.ordinal },
                         onProfile = { currentTab = TopLevelDestination.PROFILE.ordinal },
                         onPoiClick = { poiId -> backStack.add(PoiDetailRoute(poiId)) },
-                        onRouteClick = { currentTab = TopLevelDestination.ITINERARIES.ordinal }
+                        onRouteClick = { routeId -> backStack.add(RouteDetailRoute(routeId)) }
                     )
                 }
                 entry<CatalogRoute> {
@@ -126,7 +127,22 @@ fun MainNavHost(session: SessionState.LoggedIn) {
                         poiId = route.poiId,
                         onBack = { backStack.removeLastOrNull() },
                         onPoiClick = { nextPoiId -> backStack.add(PoiDetailRoute(nextPoiId)) },
-                        onOpenMap = { backStack.add(MapRoute) }
+                        onOpenMap = { backStack.add(MapRoute) },
+                        onAddToItinerary = {
+                            itinerariesBackStack.add(GenerateRoute)
+                            currentTab = TopLevelDestination.ITINERARIES.ordinal
+                        }
+                    )
+                }
+                entry<RouteDetailRoute> { route ->
+                    RouteDetailScreen(
+                        routeId = route.routeId,
+                        onBack = { backStack.removeLastOrNull() },
+                        onStopClick = { poiId -> backStack.add(PoiDetailRoute(poiId)) },
+                        onGenerateItinerary = {
+                            itinerariesBackStack.add(GenerateRoute)
+                            currentTab = TopLevelDestination.ITINERARIES.ordinal
+                        }
                     )
                 }
                 entry<MapRoute> {
@@ -156,7 +172,9 @@ fun MainNavHost(session: SessionState.LoggedIn) {
                 entry<ItineraryResultRoute> { route ->
                     ItineraryDetailScreen(
                         itineraryId = route.itineraryId,
-                        onBack = { backStack.removeLastOrNull() }
+                        onBack = { backStack.removeLastOrNull() },
+                        onViewMap = { backStack.add(MapRoute) },
+                        onStopClick = { poiId -> backStack.add(PoiDetailRoute(poiId)) }
                     )
                 }
                 entry<ProfileRoute> {
@@ -164,7 +182,7 @@ fun MainNavHost(session: SessionState.LoggedIn) {
                         session = session,
                         onEditProfile = { backStack.add(ProfileEditRoute) },
                         onPoiClick = { poiId -> backStack.add(PoiDetailRoute(poiId)) },
-                        onRouteClick = { currentTab = TopLevelDestination.ITINERARIES.ordinal }
+                        onRouteClick = { routeId -> backStack.add(RouteDetailRoute(routeId)) }
                     )
                 }
                 entry<ProfileEditRoute> {

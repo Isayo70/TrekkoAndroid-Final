@@ -19,6 +19,27 @@
     <string name="login_password">Contraseña</string>
     <string name="login_submit">Iniciar sesión</string>
     <string name="login_register">Crear cuenta</string>
+    <string name="login_title">Inicia sesión</string>
+    <string name="login_welcome_subtitle">Entra para ver tus lugares guardados y retomar tus itinerarios.</string>
+    <string name="login_email_placeholder">nombre@correo.com</string>
+    <string name="login_password_placeholder">Tu contraseña</string>
+    <string name="login_show_password">Mostrar contraseña</string>
+    <string name="login_hide_password">Ocultar contraseña</string>
+    <string name="login_no_account">¿Todavía no tienes cuenta?</string>
+    <string name="login_create_account_link">Crea una cuenta</string>
+
+    <!-- Registro -->
+    <string name="register_title">Crea tu cuenta</string>
+    <string name="register_subtitle">Guarda lugares y planea tus próximas rutas por Aguascalientes.</string>
+    <string name="register_name">Nombre</string>
+    <string name="register_name_placeholder">Tu nombre</string>
+    <string name="register_password_placeholder">Crea una contraseña</string>
+    <string name="register_password_hint">Mínimo 6 caracteres</string>
+    <string name="register_confirm_password">Confirmar contraseña</string>
+    <string name="register_confirm_password_placeholder">Repite tu contraseña</string>
+    <string name="register_submit">Crear cuenta</string>
+    <string name="register_have_account">¿Ya tienes cuenta?</string>
+    <string name="register_login_link">Inicia sesión</string>
 
     <!-- Inicio -->
     <string name="home_greeting">Hola, %1$s</string>
@@ -29,10 +50,11 @@
     <string name="home_quick_itineraries">Itinerarios</string>
     <string name="home_quick_itineraries_sub">Planear viaje</string>
     <string name="home_municipalities">Pueblos y municipios</string>
+    <string name="home_categories_label">Categoría</string>
     <string name="home_all">Todos</string>
     <string name="home_all_categories">Todas las categorías</string>
-    <string name="home_featured">Destacados</string>
-    <string name="home_featured_sub">Imperdibles en Aguascalientes</string>
+    <string name="home_featured">Lugares destacados</string>
+    <string name="home_featured_sub">Lugares imperdibles en Aguascalientes</string>
     <string name="home_see_all">Ver todo</string>
     <string name="home_routes">Rutas recomendadas</string>
     <string name="home_routes_sub">Ordenadas por calificación</string>
